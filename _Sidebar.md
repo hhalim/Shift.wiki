@@ -1,5 +1,5 @@
 
-[[Quick Start: How to Use Shift?]]
+[[Quick Start]]
 
 [[Shift Client]]
 
