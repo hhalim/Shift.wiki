@@ -1,4 +1,4 @@
-###Assembly List### 
+###Assembly List
 
 It is important to understand how the Shift server loads the client assemblies to avoid file not found or file access errors. 
 
@@ -12,9 +12,11 @@ Client DLLs are in sub folder C:\Shift\client-assemblies\.
 The base directory is always starting at: C:\Shift\
 
 Various possible path usage in assembly list text file with the above example:
-client-assemblies\Shift.Demo.Jobs.DLL ==> C:\Shift\client-assemblies\Shift.Demo.Jobs.DLL
-Shift.Demo.Jobs.DLL ==> C:\Shift\Shift.Demo.Jobs.DLL
-C:\Shift\client-assemblies\Shift.Demo.Jobs.DLL ==> C:\Shift\client-assemblies\Shift.Demo.Jobs.DLL
-\client-assemblies\Shift.Demo.Jobs.DLL ==> C:\client-assemblies\Shift.Demo.Jobs.DLL
-..\Shift.Demo.Jobs.DLL ==> C:\Shift.Demo.Jobs.DLL
 
+| In File | Server Conversion |
+|---------|-------------------|
+| client-assemblies\Shift.Demo.Jobs.dll | C:\Shift\client-assemblies\Shift.Demo.Jobs.dll |
+| Shift.Demo.Jobs.dll | C:\Shift\Shift.Demo.Jobs.dll |
+| C:\Shift\client-assemblies\Shift.Demo.Jobs.dll | C:\Shift\client-assemblies\Shift.Demo.Jobs.dll |
+| \client-assemblies\Shift.Demo.Jobs.dll | C:\client-assemblies\Shift.Demo.Jobs.dll |
+| ..\Shift.Demo.Jobs.dll | C:\Shift.Demo.Jobs.dll |
