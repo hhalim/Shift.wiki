@@ -1,9 +1,9 @@
-###Demos###
+### Demos
 Shift.Demo.Client and Shift.Demo.Server provide a good simple console apps that provides a starting point for Shift usage. 
 
 The Shift.Demo.MVC is a much nicer demo which provides a presentation layer for the Shift client and server.
 
-###Infrastructure Setup###
+### Infrastructure Setup
 
 ***Database***
 
@@ -22,8 +22,8 @@ Redis cache or Azure Cache is supported by default. You can use your custom cach
 
 Set up a Redis cache, and record the cache connection string.
 
-###Shift Client###
+### Shift Client
 
 
-###Shift Server###
+### Shift Server
 
