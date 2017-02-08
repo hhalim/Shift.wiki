@@ -6,14 +6,14 @@ After an exhaustive research on using managed thread and cancellation token, I c
 
 Long winded explanation follows.
 
-###Why am I not using System.Threading.Tasks managed thread pool?###
+### Why am I not using System.Threading.Tasks managed thread pool?
 Because in long running process, there needs to be a way to cancel/stop the process without killing the entire application thread, and using the CancellationToken does not work very well with out of context, de-coupled long running process that Shift trying to solve.
 
 **There is no clean way to use CancellationToken without a loop in .NET**
 
 One way is to throw the `token.ThrowIfCancellationRequested();` after each line http://stackoverflow.com/a/24312446/2437862. However this does not fulfill the requirement to cancel operation in the middle of the long running process.
 
-###Cancellation in Managed Threads###
+### Cancellation in Managed Threads
 Here is a good MSDN article about cancellation in managed thread: https://msdn.microsoft.com/en-us/library/dd997364%28v=vs.110%29.aspx?f=255&MSPPError=-2147217396
 
 The object cancellation discussed in section Operation Cancellation Versus Object Cancellation may be considered for the Shift.Server task cancellation. However this method of cancellation requires that the each jobs implement a method that cancel itself. 
