@@ -39,6 +39,6 @@ class CancelableObject
 	}
 }
 ```
-The `CancelableObject.Cancel()` method must do the clean up of the long running job and also stop the job. How do you stop the long running job in the main `CancellableObject.Start()` method? Probably have to use the object own cancellation tokens or SqlCommand.Cancel(), then we're back at square one again for cancellation. 
+The `CancelableObject.Cancel()` method must do the clean up of the long running job and also stop the job. How do you stop the long running job in the main `CancelableObject.Start()` method? Probably have to use the object own cancellation tokens or `SqlCommand.Cancel()`, then we're back at square one again for canceling task. 
 
 However, this makes the long running job much more complex than necessary. It is far easier to require the long running process to initialize data cleanly and resets any global variables before it starts. This common requirement is usually already in place for long running process, since in my experience, experienced developers anticipate possible interruptions and failures in that type of processes.
