@@ -9,40 +9,40 @@ Each job process at any time can have this status:
 
 Adding jobs are as easy as using Linq lambda expression.
 ```
-	var job = new TestJob();
-	var jobID = jobClient.Add(() => job.Start("Hello World"));
+var job = new TestJob();
+var jobID = jobClient.Add(() => job.Start("Hello World"));
 ```
 
 Complex long running job that report progress can be added easily.
 ```
-	var job = new TestJob();
-	var progress = new SynchronousProgress<ProgressInfo>();
-	var jobID = jobClient.Add("Shift.Demo.Client", () => job.Start("Hello World", progress));
+var job = new TestJob();
+var progress = new SynchronousProgress<ProgressInfo>();
+var jobID = jobClient.Add("Shift.Demo.Client", () => job.Start("Hello World", progress));
 ```
 
 The `TestJob.Start()` method contains the progress code that the Shift.Server progress event will handle during jobs' processing.
 ```
-    public class TestJob
-    {
-        public void Start(string value, IProgress<ProgressInfo> progress)
-        {
-            var total = 10;
+public class TestJob
+{
+	public void Start(string value, IProgress<ProgressInfo> progress)
+	{
+		var total = 10;
 
-            var note = "";
-            for (var i = 0; i < total; i++)
-            {
-                note += i + " - " + value + "<br/> \n";
+		var note = "";
+		for (var i = 0; i < total; i++)
+		{
+			note += i + " - " + value + "<br/> \n";
 
-                var pInfo = new ProgressInfo();
-                pInfo.Percent = (int)Math.Round(((i + 1) / (double)total) * 100.00, MidpointRounding.AwayFromZero); ;
-                pInfo.Note = note;
-                if (progress != null)
-                    progress.Report(pInfo);
+			var pInfo = new ProgressInfo();
+			pInfo.Percent = (int)Math.Round(((i + 1) / (double)total) * 100.00, MidpointRounding.AwayFromZero); ;
+			pInfo.Note = note;
+			if (progress != null)
+				progress.Report(pInfo);
 
-                Thread.Sleep(2500);
-            }
+			Thread.Sleep(2500);
+		}
 
-            return;
-        }
-    }
+		return;
+	}
+}
 ```
