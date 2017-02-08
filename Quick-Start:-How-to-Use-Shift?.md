@@ -1,5 +1,6 @@
 ###Demos###
 Shift.Demo.Client and Shift.Demo.Server provide a good simple console apps that provides a starting point for Shift usage. 
+
 The Shift.Demo.MVC is a much nicer demo which provides a presentation layer for the Shift client and server.
 
 ###Infrastructure Setup###
