@@ -10,14 +10,14 @@ Each job process at any time can have this status:
 Adding jobs are as easy as using Linq lambda expression.
 ```
 var job = new TestJob();
-var jobID = jobClient.Add(() => job.Start("Hello World"));
+var jobID = shiftClient.Add(() => job.Start("Hello World"));
 ```
 
 Complex long running job that report progress can be added easily.
 ```
 var job = new TestJob();
 var progress = new SynchronousProgress<ProgressInfo>();
-var jobID = jobClient.Add("Shift.Demo.Client", () => job.Start("Hello World", progress));
+var jobID = shiftClient.Add("Shift.Demo.Client", () => job.Start("Hello World", progress));
 ```
 
 The `TestJob.Start()` method contains the progress code that the Shift.Server progress event will handle during jobs' processing.
