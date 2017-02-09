@@ -46,7 +46,8 @@ Example of some settings in config file:
 |DBConnectionString | Required. Storage connection string, SQL server is currently supported.|
 |UseCache| Default is false. If true then the CacheConfigurationString is required.|
 |CacheConfigurationString| The cache configuration, required if UseCache is true. |
-|AssemblyListPath| The text file path and name containing the list of assemblies required for running jobs. |
+| AssemblyFolder | The assemblies folder location required for running jobs. |
+|AssemblyListPath| The text file path and name containing the list of assemblies required for jobs. |
 | ProcessID | The name of the Shift server process that's running jobs. |
 | MaxRunnableJobs | Default to 100. The maximum jobs that can run per process. |
 | EncryptionKey | Key to encrypt the serialized jobs. Must use the same encryption key as the Shift client that add jobs. |
@@ -54,3 +55,4 @@ Example of some settings in config file:
 |ServerTimerInterval | Default to 5 seconds. The polling interval when Shift server checks job queues for runnable jobs. |
 |ServerTimerInterval2 | Default to 10 seconds. The polling interval when Shift server runs internal cleanup. |
 
+If `AssemblyListPath` and `AssemblyFolder` are set, only `AssemblyFolder` will be used by Shift Server. Use `AssemblyListPath` to specify specific assembly files to load, `AssemblyFolder` will load all *.DLL in the folder.
