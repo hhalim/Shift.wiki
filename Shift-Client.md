@@ -13,32 +13,8 @@ var progress = new SynchronousProgress<ProgressInfo>();
 var jobID = shiftClient.Add("Shift.Demo.Client", () => job.Start("Hello World", progress));
 ```
 
-The `TestJob.Start()` method contains the progress code. The Shift server progress event handler will capture the progress event from `TestJob` while the job is running.
-```
-public class TestJob
-{
-	public void Start(string value, IProgress<ProgressInfo> progress)
-	{
-		var total = 10;
+**Please note** that the progress object added by the Shift client is only a *placeholder* that tells the Shift server to expect a progress event call. The progress object will be *replaced* by a new server side `SynchronousProgress` instance before running the job.
 
-		var note = "";
-		for (var i = 0; i < total; i++)
-		{
-			note += i + " - " + value + "<br/> \n";
-
-			var pInfo = new ProgressInfo();
-			pInfo.Percent = (int)Math.Round(((i + 1) / (double)total) * 100.00, MidpointRounding.AwayFromZero); ;
-			pInfo.Note = note;
-			if (progress != null)
-				progress.Report(pInfo);
-
-			Thread.Sleep(2500);
-		}
-
-		return;
-	}
-}
-```
 Each job process at any time can have this status:
 - No status, ready to run
 - Running
@@ -47,6 +23,13 @@ Each job process at any time can have this status:
 - Error
 
 A job with error status will also have a detailed error message and stack trace recorded in the database Job table.
+
+#### Configuration
+| Configuration | Description |
+|--------|-------------|
+|DBConnectionString | The storage connection string, SQL server is currently supported.|
+|UseCache| If true then the CacheConfigurationString is required, default is false.|
+|CacheConfigurationString| The cache configuration, required if UseCache is true |
 
 ### Batch Jobs
 
