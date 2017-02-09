@@ -25,7 +25,7 @@ The same workaround to batch type jobs can also be used for continuation or chai
 
 
 ### Scheduling and Recurring Jobs
-Shift does not support scheduling or recurring jobs. Shift is not a cron manager or scheduler. The best practice is to use another library, such as [NCron]https://www.nuget.org/packages/NCron/ to schedule adding jobs to Shift.
+Shift does not support scheduling or recurring jobs. Shift is not a cron manager or scheduler. The best practice is to use another library, such as [NCron](https://www.nuget.org/packages/NCron/) to schedule adding jobs to Shift.
 
 Shift has a goal to allow predictable maximum amount of work among Shift server processes, using the setting `MaxRunnableJobs`, we know each Shift server can run at most 100 jobs by default. For jobs which must run successfully at the scheduled time makes it much harder to set limit on the Shift server. If the scheduled jobs run despite there are maximum processes running, then the maximum load becomes unpredictable. If we don't run scheduled jobs when maximum limit is reached then the scheduled jobs become unpredictable and unreliable.
 
@@ -39,7 +39,7 @@ With multiple Shift servers, this workflow can be a problem:
 
 Putting a maximum scheduled jobs limit to each Shift servers can resolve the distribution problem, but it introduces a reliability problem because the scheduled jobs must run. Putting limit means some scheduled jobs will not be picked up and scheduled to run.
 
-The workaround to scheduled or recurring jobs is to use NCron to schedule jobs, including recurring ones. Example below is adapted from NCron introduction wiki <https://code.google.com/archive/p/ncron/wikis/Introduction.wiki>.
+The workaround to scheduled or recurring jobs is to use NCron to schedule jobs, including recurring ones. Example below is adapted from [NCron introduction wiki](https://code.google.com/archive/p/ncron/wikis/Introduction.wiki).
 
 ```
 public class MyJobCron : NCron.CronJob 
