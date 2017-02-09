@@ -75,7 +75,7 @@ public class TestJob
 }
 ```
 
-The [Shift.Demo.Client](https://github.com/hhalim/Shift.Demo.Client) is a runnable console app that demonstrates a simple use of Shift client.
+As a reference, check out the console app [Shift.Demo.Client](https://github.com/hhalim/Shift.Demo.Client) that demonstrates a simple use of Shift client.
 
 ### Shift Server
 To start and initialize the Shift server, reference `Shift.dll` in your server app container. The server container can be any type of windows .NET app. A simple Shift [Windows service](https://github.com/hhalim/Shift.WinService) and [Shift Azure WebJob](https://github.com/hhalim/Shift.WebJob) is already created for you.
@@ -110,4 +110,6 @@ class Program
 }
 ```
 
-The [Shift.Demo.Server](https://github.com/hhalim/Shift.Demo.Server) is a console app that demonstrates a simple use of Shift server. Run both the demo client and server to see jobs processing in action.
+As a reference, use the console app [Shift.Demo.Server](https://github.com/hhalim/Shift.Demo.Server). Run both the demo client and server to see the Shift in action.
+
+For other configuration options and detailed explanations, see the [[Shift Client]] and [[Shift Server]] pages.
