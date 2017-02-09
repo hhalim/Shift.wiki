@@ -49,6 +49,6 @@ Example of some settings in config file:
 | MaxRunnableJobs | Default to 100. The maximum jobs that can run per process. |
 | EncryptionKey | Key to encrypt the serialized jobs. Must use the same encryption key as the Shift client that add jobs. |
 |ProgressDBInterval | Default to 10 seconds. The main storage interval between progress update from running jobs.|
-|ServerTimerInterval | |
-|ServerTimerInterval2 | |
+|ServerTimerInterval | Default to 5 seconds. The polling interval when Shift server checks job queues for runnable jobs. |
+|ServerTimerInterval2 | Default to 10 seconds. The polling interval when Shift server runs internal cleanup. |
 
