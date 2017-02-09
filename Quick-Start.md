@@ -1,29 +1,113 @@
-### Demos
-Shift.Demo.Client and Shift.Demo.Server provide a good simple console apps that provides a starting point for Shift usage. 
-
-The Shift.Demo.MVC is a much nicer demo which provides a presentation layer for the Shift client and server.
-
 ### Infrastructure Setup
 
-***Database***
+**Database**
 
-Shift requires a Microsoft SQL server database to store all the shifted jobs and progress.
-- Create a new database, eg: ShiftDB
+Shift requires a database to store all the shifted jobs and progress.
+- Create a new database in SQL server, eg: ShiftDB
 - Run the SQL script to create the Shift database tables.
 The SQL script is located in https://github.com/hhalim/Shift/blob/master/Shift/Database/create_db.sql
 
-***Cache***
+**Cache**
 
-The use of a cache is optional, however jobs that takes advantage of using Shift progress event without a cache may overwhelm the database connection without a cache mechanism. 
+The use of a cache is optional, however jobs that takes advantage of using Shift progress event without a cache may overwhelm the database without a cache mechanism. 
 
-Without cache the progress event caller is set to store progress data only every 10 seconds into the SQL table, use `ServerConfig.ProgressDBInterval` setting to adjust this interval.
+Without cache the progress event handler is set to store progress data only every 10 seconds into the SQL table, use `ServerConfig.ProgressDBInterval` setting to adjust this interval.
 
-Redis cache or Azure Cache is supported by default. You can use your custom caching solution and register using Autofac in the Shift project. See Shift.DataLayer.Redis as your custom caching template.
+Redis cache or Azure Cache is supported by default. You can use your custom caching solution and register using Autofac dependency injection in the Shift project. Use `Shift.DataLayer.Redis` project as your custom caching template.
 
 Set up a Redis cache, and record the cache connection string.
 
 ### Shift Client
+Reference the `Shift.dll` and `Shift.Entities` to initialize and use Shift client in your client app. It is best to have a single static Shift client per client app. The Shift job client requires the `DBConnectionString` for storage connection.
+```
+class Program
+{
+	private static JobClient jobClient; //the Shift job client
+	static void Main(string[] args)
+	{
+		InitShiftClient();
+		//More code ...
+	}
 
+	private static void InitShiftClient()
+	{
+		var config = new Shift.ClientConfig();
+		config.DBConnectionString = "Data Source=localhost\SQL2014;Initial Catalog=ShiftJobsDB;Integrated Security=SSPI;";
+		config.UseCache = true;
+		config.CacheConfigurationString = "localhost:6379"; 
+		//config.EncryptionKey = "[OPTIONAL_ENCRYPTIONKEY]"; //optional, will encrypt parameters in DB
+		jobClient = new JobClient(config);
+	}
+}
+```
+
+Once the Shift client is initialized, it's time to add job to the Shift queue.
+```
+private static void AddJob()
+{
+	var job = new TestJob();
+	var progress = new SynchronousProgress<ProgressInfo>();
+	var jobID = jobClient.Add("Shift.Demo.Client", () => job.Start("Hello World", progress));
+}
+
+public class TestJob
+{
+	public void Start(string value, IProgress<ProgressInfo> progress)
+	{
+		var total = 10;
+
+		var note = "";
+		for (var i = 0; i < total; i++)
+		{
+			note += i + " - " + value + "<br/> \n";
+
+			var pInfo = new ProgressInfo();
+			pInfo.Percent = (int)Math.Round(((i + 1) / (double)total) * 100.00, MidpointRounding.AwayFromZero); ;
+			pInfo.Note = note;
+			if (progress != null)
+				progress.Report(pInfo);
+
+			Thread.Sleep(2500);
+		}
+
+		return;
+	}
+}
+```
+
+The [Shift.Demo.Client](https://github.com/hhalim/Shift.Demo.Client) is a runnable console app that demonstrates a simple use of Shift client.
 
 ### Shift Server
+To start and initialize the Shift server, reference `Shift.dll` in your server app container. The server container can be any type of windows .NET app. A simple Shift [Windows service](https://github.com/hhalim/Shift.WinService) and [Shift Azure WebJob](https://github.com/hhalim/Shift.WebJob) is already created for you.
+```
+class Program
+{
+	private static JobServer jobServer;
 
+	static void Main(string[] args)
+	{
+		InitShiftServer();
+
+		//Additional code here....
+
+		jobServer.StopServer(); //always stop server before terminating app
+	}
+	
+	private static void InitShiftServer()
+	{
+		var config = new Shift.ServerConfig();
+		config.AssemblyListPath = "client-assemblies\assemblylist.txt";
+		config.MaxRunnableJobs = 100;
+		config.ProcessID = "ShiftDemo123"; //demo/testing ID
+		config.DBConnectionString = "Data Source=localhost\SQL2014;Initial Catalog=ShiftJobsDB;Integrated Security=SSPI;";
+		config.UseCache = true;
+		config.CacheConfigurationString = "localhost:6379";
+		//options.EncryptionKey = "[OPTIONAL_ENCRYPTIONKEY]"; //optional, will encrypt parameters in DB if filled
+
+		jobServer = new JobServer(config);
+	}
+
+}
+```
+
+The [Shift.Demo.Server](https://github.com/hhalim/Shift.Demo.Server) is a console app that demonstrates a simple use of Shift server. Run both the demo client and server to see jobs processing in action.
