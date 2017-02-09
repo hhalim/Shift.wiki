@@ -31,6 +31,30 @@ A job with error status will also have a detailed error message and stack trace 
 |UseCache| If true then the CacheConfigurationString is required, default is false.|
 |CacheConfigurationString| The cache configuration, required if UseCache is true |
 
+### Action and Commands
+Shift client has several actions and commands. Action have immediate impact to jobs, however command must wait for the Shift server running the jobs to execute the command.
+
+| Action | Method | Description |
+|--------|--------|-------------|
+| Reset | ResetJobs(IList<int> jobIDs) | Reset job status and progress. |
+| Delete | DeleteJobs(IList<int> jobIDs) | Delete jobs in queue. |
+
+| Command | Method | Description |
+|---------|--------|-------------|
+| Run Now | SetCommandRunNow(IList<int> jobIDs) | Highest priority to non-running jobs. |
+| Stop | SetCommandStop(IList<int> jobIDs) | Stop running or non-running jobs. |
+| Stop and Delete | SetCommandStopDelete(IList<int> jobIDs)| Stop and delete running or non-running jobs. |
+
+There are also several methods to get job information and progress.
+
+| Method | Description |
+|--------|-------------|
+| GetJob(int jobID) | Return specific job instance based on jobID. |
+| GetJobView(int jobID) | Return jobView instance based on jobID. |
+| GetJobStatusCount(string appID, string userID) | Return total count of all job statuses (running, not running, completed, stopped, with errors). Both appID and userID are optional.|
+| GetProgress(int jobID) | Return the current progress of a job from cache and DB. |
+| GetCachedProgress(int jobID) | Return the current progress of a job from cache only. |
+
 ### Batch Jobs
 
 Shift does not support jobs chaining or batch transaction type jobs. A workaround for this is to use a parent job with multiple sub-jobs and then add and run the parent job in Shift. Please refer to [[Schedule Batch Continuation]] page.
