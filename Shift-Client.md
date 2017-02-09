@@ -1,12 +1,5 @@
 The client component allows client apps to add jobs and send commands to Shift server to stop, delete, reset, and run jobs.
 
-Each job process at any time can have this status:
-- No status, ready to run
-- Running
-- Stopped
-- Completed
-- Error
-
 Adding jobs are as easy as using Linq lambda expression.
 ```
 var job = new TestJob();
@@ -46,6 +39,14 @@ public class TestJob
 	}
 }
 ```
+Each job process at any time can have this status:
+- No status, ready to run
+- Running
+- Stopped
+- Completed
+- Error
+
+A job with error status will also have a detailed error message and stack trace recorded in the database Job table.
 
 ### Batch Jobs
 
