@@ -5,7 +5,7 @@
 Shift requires a database to store all the shifted jobs and progress.
 - Create a new database in SQL server, eg: ShiftDB
 - Run the SQL script to create the Shift database tables.
-The SQL script is located in https://github.com/hhalim/Shift/blob/master/Shift/Database/create_db.sql
+The SQL script is in [create_db.sql](../../blob/master/Shift/Database/create_db.sql).
 
 **Cache**
 
