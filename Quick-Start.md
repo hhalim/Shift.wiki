@@ -2,7 +2,7 @@
 
 **Database**
 
-Shift requires a database to store all the shifted jobs and progress.
+Shift requires a database to store all the jobs and progress.
 Run the SQL script to create the Shift database tables. The SQL script is in [create_db.sql](https://github.com/hhalim/Shift/blob/master/Shift/Database/create_db.sql).
 
 **Cache**
