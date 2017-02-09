@@ -1,4 +1,6 @@
-The server component gathers available jobs and executes commands from clients. The server is a simple .NET library and needs to run inside a container app, Azure WebJob, or Windows service. 
+The server component retrieve available jobs and executes commands from clients. The Shift server is a simple .NET library and needs to run inside a container app, Azure WebJob, or Windows service. 
+
+The Shift server polls the job queue in regular interval and retrieve ready to run jobs based on first-in, first-out method. The FIFO method can be interrupted based on `run-now` command from clients, the server will attempt to retrieve `run-now` type jobs first and run them before attempting to retrieve other jobs. 
 
 Two runnable server apps projects are included as quick start templates. 
 
