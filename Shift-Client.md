@@ -49,4 +49,4 @@ public class TestJob
 
 ### Batch Jobs
 
-Shift does not support jobs chaining or batch transaction type jobs. A workaround for this is to use a parent job with multiple sub-jobs and then add and run the parent job in Shift.
+Shift does not support jobs chaining or batch transaction type jobs. A workaround for this is to use a parent job with multiple sub-jobs and then add and run the parent job in Shift. Please refer to [[Schedule, Batch, Continuation]] page.
