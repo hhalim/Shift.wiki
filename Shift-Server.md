@@ -17,7 +17,8 @@ dependencies\contoso\contoso.timers.dll
 ..\sosoactive\reports3d.dll
 ```
 
-- Retrieve application settings, database or Azure connection settings from the config file. All the settings required by the jobs to run successfully must be set in the app.config file or any permanent storage such as Azure Key Vault. Example of some settings in config file:
+- Use application settings, database or Azure connection settings. Use .NET config file, database, or Azure Key Vault to store those required settings. All the settings required by jobs must be set retrievable in the app.config file or any reachable permanent storage. 
+Example of some settings in config file:
 ```
   <connectionStrings>
     <!-- LOCAL SQL -->
@@ -36,3 +37,18 @@ dependencies\contoso\contoso.timers.dll
     <add key="CacheConfigurationString" value="localhost:6379"/>
   </appSettings>
 ```
+
+#### Configuration
+| Configuration | Description |
+|--------|-------------|
+|DBConnectionString | Required. Storage connection string, SQL server is currently supported.|
+|UseCache| Default is false. If true then the CacheConfigurationString is required.|
+|CacheConfigurationString| The cache configuration, required if UseCache is true. |
+|AssemblyListPath| The text file path and name containing the list of assemblies required for running jobs. |
+| ProcessID | The name of the Shift server process that's running jobs. |
+| MaxRunnableJobs | Default to 100. The maximum jobs that can run per process. |
+| EncryptionKey | Key to encrypt the serialized jobs. Must use the same encryption key as the Shift client that add jobs. |
+|ProgressDBInterval | Default to 10 seconds. The main storage interval between progress update from running jobs.|
+|ServerTimerInterval | |
+|ServerTimerInterval2 | |
+
