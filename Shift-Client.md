@@ -13,7 +13,7 @@ var progress = new SynchronousProgress<ProgressInfo>();
 var jobID = shiftClient.Add("Shift.Demo.Client", () => job.Start("Hello World", progress));
 ```
 
-The `TestJob.Start()` method contains the progress code that the Shift server progress event can handle while the job is running.
+The `TestJob.Start()` method contains the progress code. The Shift server progress event handler will capture the progress event from `TestJob` while the job is running.
 ```
 public class TestJob
 {
