@@ -9,4 +9,4 @@
 
 [[Stop Jobs]]
 
-[[Schedule, Batch, Continuation]]
+[[Schedule Batch Continuation]]
