@@ -12,7 +12,6 @@ var job = new TestJob();
 var progress = new SynchronousProgress<ProgressInfo>();
 var jobID = shiftClient.Add("Shift.Demo.Client", () => job.Start("Hello World", progress));
 ```
-
 **Please note** that the progress object added by the Shift client is only a *placeholder* that tells the Shift server to expect a progress event call. The progress object will be *replaced* by a new server side `SynchronousProgress` instance before running the job.
 
 Each job process at any time can have this status:
@@ -24,7 +23,7 @@ Each job process at any time can have this status:
 
 A job with error status will also have a detailed error message and stack trace recorded in the database Job table.
 
-#### Configuration
+### Configuration
 | Configuration | Description |
 |--------|-------------|
 |DBConnectionString | The storage connection string, SQL server is currently supported.|
