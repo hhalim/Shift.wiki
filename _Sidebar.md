@@ -5,7 +5,7 @@
 
 [[Shift Server]]
 
-[[Assembly List]]
+[[Assembly Loading]]
 
 [[Stop Jobs]]
 
