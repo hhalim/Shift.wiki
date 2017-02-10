@@ -1,4 +1,10 @@
-### Infrastructure Setup
+Before you dive into the Quick Start details, there is an important note about the type of jobs that can be shifted and run by Shift server.   
+The background job has to have these characteristics:
+- Must be a self contained type job. It generally can't depend on any specific server resources. With multiple Shift servers running, there is no guarantee that a job will be running by specific server.
+- All configuration and information needed by the jobs are either passed through the serialized parameters or reachable in a global storage that the Shift servers authorized to connect to.
+- No support for out or ref type parameters, such as `MyRefMethod(ref myValue)` or `MyOutMethod(out myValue)`. The background jobs will be running in a completely different process and thread than the initial client that pushes the jobs in to the queue.
+
+## Infrastructure Setup
 
 **Database**
 
@@ -15,7 +21,7 @@ Redis cache or Azure Cache is supported by default. You can use your custom cach
 
 Set up a Redis cache, and record the cache connection string.
 
-### Shift Client
+## Shift Client
 Reference the `Shift.dll` and `Shift.Entities` to initialize and use Shift client in your client app. It is best to have a single static Shift client per client app. The Shift job client requires the `DBConnectionString` for storage connection.
 ```
 class Program
@@ -75,7 +81,7 @@ public class TestJob
 
 As a reference, check out the console app [Shift.Demo.Client](https://github.com/hhalim/Shift.Demo.Client) that demonstrates a simple use of Shift client.
 
-### Shift Server
+## Shift Server
 To start and initialize the Shift server, reference `Shift.dll` in your server app container. The server container can be any type of windows .NET app. A simple Shift [Windows service](https://github.com/hhalim/Shift.WinService) and [Shift Azure WebJob](https://github.com/hhalim/Shift.WebJob) is already created for you.
 ```
 class Program
