@@ -5,11 +5,23 @@ After an exhaustive research on using managed thread and cancellation token, I c
 Long winded explanation follows.
 
 ### Why don't you use System.Threading.Tasks managed thread pool?
-Because in long running process, there needs to be a way to cancel/stop the process without killing the entire application thread, and using the CancellationToken does not work very well with out of context, decoupled long running process that Shift is trying to solve. I'm willing to reconsider and use Tasks when I can find a reliable and sure way to completely stop a running job.
+Because in long running process, there needs to be a way to cancel/stop the process without killing the entire server application and kill other unrelated jobs. Using the CancellationToken does not work very well with out of context, decoupled long running process that Shift is trying to solve. I'm willing to reconsider and use Tasks when I can find a reliable and sure way to completely stop a running job.
 
 **There is no clean way to use CancellationToken without a loop in .NET System.Threading.Tasks**
 
 One way to cancel Task is to throw the `token.ThrowIfCancellationRequested();` after each line, discussed in http://stackoverflow.com/a/24312446/2437862. However this does not fulfill the requirement to cancel operation in the middle of the long running process.
+```
+using System.Threading.Tasks;
+Task.Factory.StartNew(()=> 
+{
+    // Do long running process 1
+    token.ThrowIfCancellationRequested();
+
+    // Do long running process 2
+    token.ThrowIfCancellationRequested();
+}, token);
+```
+With the above example, modified from the stackoverflow thread, the only way to stop the running task while in the middle of long running process 1 or 2 is to kill the main application, and will kill all other running tasks. The nature of long running jobs/tasks is that they're taking a substantial amount of time. What's the point of canceling a job or task after the work is finished? So the use of CancellationToken is workable only when you have multiple smaller jobs that can be interrupted by cancellation event, it does not work for long running jobs.
 
 ### Cancellation in Managed Threads
 Here is an MSDN article about cancellation in managed thread: https://msdn.microsoft.com/en-us/library/dd997364%28v=vs.110%29.aspx?f=255&MSPPError=-2147217396
