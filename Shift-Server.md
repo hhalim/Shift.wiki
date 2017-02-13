@@ -1,6 +1,6 @@
-The server component retrieve available jobs and executes commands from clients. The server is a simple .NET library, not an executable and needs to run inside a container app, such as ASP.NET, WPF, WinForm, Azure WebJob, or Windows service. Multiple server apps can run side by side safely with unique process ID.
+The server component retrieves available jobs and executes commands from clients. The server is a simple .NET library, not an executable and needs to run inside a container app, such as ASP.NET, WPF, WinForm, Azure WebJob, or Windows service. Multiple server apps can run side by side safely with unique process ID.
 
-The Shift server polls the job queue in regular interval and retrieve ready to run jobs based on first-in, first-out method. The FIFO method can be interrupted based on `run-now` command from clients, the server will attempt to retrieve `run-now` type jobs first and run them before attempting to retrieve other jobs. 
+The Shift server polls the job queue in regular interval and retrieves ready to run jobs based on first-in, first-out method. The FIFO method can be interrupted based on `run-now` command from clients, the server will attempt to retrieve `run-now` jobs first and without regards to the FIFO creation order. 
 
 Two runnable server apps projects are included as quick start templates:
 - [Shift.WinService](https://github.com/hhalim/Shift.WinService) is the standalone Windows service server component, multiple services can be installed in the same server. 
@@ -58,5 +58,12 @@ Example of some settings in config file:
 |ProgressDBInterval | Default to 10 seconds. The main storage interval between progress update from running jobs.|
 |ServerTimerInterval | Default to 5 seconds. The polling interval when Shift server checks job queues for runnable jobs. |
 |ServerTimerInterval2 | Default to 10 seconds. The polling interval when Shift server runs internal cleanup. |
+|AutoDeletePeriod| Default is 168 hours (7 days). Auto delete jobs 7 days or older. Set to null to turn off auto deletion.|
+|AutoDeleteStatus| Default to Completed. Auto delete only jobs with status defined in config. Set to null to ignore status. |
 
 If `AssemblyListPath` and `AssemblyFolder` are set, only the `AssemblyFolder` setting will be used by Shift Server. Use `AssemblyListPath` to specify specific assembly files to load, `AssemblyFolder` will load all *.DLL in the folder, no recursive path loading is supported at this time.
+
+The Shift server regularly deletes older jobs, which is by default any jobs older than 7 days. To turn off the auto deletion, set the `AutoDeletePeriod` to null, by default only completed jobs are deleted. To auto delete older jobs with no regard to their status, set the `AutoDeleteStatus` to null. To delete jobs with other statuses, set `AutoDeleteStatus` with multiple `JobStatus`, such as:
+```
+config.AutoDeleteStatus = new List<JobStatus?> { JobStatus.Stopped, JobStatus.Completed }; //Auto delete only jobs that had Stopped or Completed 
+```
