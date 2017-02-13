@@ -63,7 +63,7 @@ Example of some settings in config file:
 
 If `AssemblyListPath` and `AssemblyFolder` are set, only the `AssemblyFolder` setting will be used by Shift Server. Use `AssemblyListPath` to specify specific assembly files to load, `AssemblyFolder` will load all *.DLL in the folder, no recursive path loading is supported at this time.
 
-The Shift server regularly deletes older jobs, which is by default any jobs older than 7 days. To turn off the auto deletion, set the `AutoDeletePeriod` to null, by default only completed jobs are deleted. To auto delete older jobs with no regard to their status, set the `AutoDeleteStatus` to null. To delete jobs with other statuses, set `AutoDeleteStatus` with multiple `JobStatus`, such as:
+The Shift server regularly deletes older jobs, which is by default any jobs older than 7 days. To turn off the auto deletion, set the `AutoDeletePeriod` to null, by default only completed jobs are deleted. To auto delete older jobs with no regard to their status, set the `AutoDeleteStatus` to null. To delete jobs with other statuses, set `AutoDeleteStatus` with multiple `JobStatus`, null is also a valid status, it means the job is ready to run. 
 ```
 config.AutoDeleteStatus = new List<JobStatus?> { JobStatus.Stopped, JobStatus.Completed }; //Auto delete only jobs that had Stopped or Completed 
 ```
