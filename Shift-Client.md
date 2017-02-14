@@ -14,7 +14,7 @@ var jobID = jobClient.Add("Shift.Demo.Client", () => job.Start("Hello World!", p
 ```
 **Please note** that the progress object added by the Shift client is only a *placeholder* that tells the Shift server to expect a progress event call. The progress object will be *replaced* by a new server side `SynchronousProgress` instance before running the job.
 
-To update an existing job, use `UpdateJob()` method. Only non-running jobs are updateable.
+To update an existing job, use `UpdateJob()` method. Only non-running jobs are updateable. Updating a job also resets all job's current properties, dates, progress, and status.
 ```
 var count = jobClient.Update(jobID, () => job.Start("Update Hello World!"));
 ```
