@@ -1,5 +1,5 @@
 Jobs that can be shifted and run by Shift server have to have these characteristics:
-- Must be a self contained job. It generally can't depend on any specific server resources. With multiple Shift servers running, there is no guarantee that a job will be running by specific server.
+- Must be a self contained jobs. It generally can't depend on any specific server resources. With multiple Shift servers running, there is no guarantee that certain job is running under certain server.
 - All configuration and information needed by the jobs are either passed through the serialized parameters or reachable in a global storage that the Shift servers can connect to.
 - No support for out or ref type parameters, such as `MyMethod(ref myValue)` or `MyMethod(out myValue)`. The background jobs will be running in a completely different process and thread than the initial app that pushes the jobs to the queue.
 
@@ -78,7 +78,7 @@ public class TestJob
 As a reference, check out the console app [Shift.Demo.Client](https://github.com/hhalim/Shift.Demo.Client) that demonstrates a simple use of Shift client.
 
 ## Shift Server
-To easily install Shift, use [nuget.org](https://www.nuget.org/packages/Shift). Another option is to manually build Shift project and reference `Shift.dll` in your server app container. The server container can be any type of windows .NET app. A simple Shift [Windows service](https://github.com/hhalim/Shift.WinService) and [Shift Azure WebJob](https://github.com/hhalim/Shift.WebJob) is already created for you.
+To easily install Shift, use [nuget.org](https://www.nuget.org/packages/Shift). Another option is to manually build Shift project and reference `Shift.dll` in your server app container. The server container can be any type of windows .NET app. Simple Shift containers [Windows service](https://github.com/hhalim/Shift.WinService) and [Shift Azure WebJob](https://github.com/hhalim/Shift.WebJob) are also provided.
 ```
 class Program
 {
@@ -110,6 +110,6 @@ class Program
 }
 ```
 
-As a reference, use the console app [Shift.Demo.Server](https://github.com/hhalim/Shift.Demo.Server). Run both the demo client and server to see the Shift in action.
+As a reference, use the demo console app [Shift.Demo.Server](https://github.com/hhalim/Shift.Demo.Server). Run both the demo client and server to see Shift in action.
 
-For other configuration options and detailed explanations, see the [[Shift Client]] and [[Shift Server]] pages.
+For other configuration options and detailed explanations, see [[Shift Client]] and [[Shift Server]] pages.
