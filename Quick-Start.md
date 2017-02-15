@@ -1,28 +1,24 @@
-Before you dive into the Quick Start details, there is an important note about the type of jobs that can be shifted and run by Shift server.   
-The background job has to have these characteristics:
-- Must be a self contained type job. It generally can't depend on any specific server resources. With multiple Shift servers running, there is no guarantee that a job will be running by specific server.
-- All configuration and information needed by the jobs are either passed through the serialized parameters or reachable in a global storage that the Shift servers authorized to connect to.
-- No support for out or ref type parameters, such as `MyRefMethod(ref myValue)` or `MyOutMethod(out myValue)`. The background jobs will be running in a completely different process and thread than the initial client that pushes the jobs in to the queue.
+Jobs that can be shifted and run by Shift server have to have these characteristics:
+- Must be a self contained job. It generally can't depend on any specific server resources. With multiple Shift servers running, there is no guarantee that a job will be running by specific server.
+- All configuration and information needed by the jobs are either passed through the serialized parameters or reachable in a global storage that the Shift servers can connect to.
+- No support for out or ref type parameters, such as `MyMethod(ref myValue)` or `MyMethod(out myValue)`. The background jobs will be running in a completely different process and thread than the initial app that pushes the jobs to the queue.
 
 ## Infrastructure Setup
 
 **Database**
 
-Shift requires a database to store all the jobs and progress.
-Run the SQL script to create the Shift database tables. The SQL script is in [create_db.sql](https://github.com/hhalim/Shift/blob/master/Shift/Database/create_db.sql).
+Shift requires a database to store all the jobs and progress. Shift depends on Microsoft SQL 2008 and later. Run the SQL script to create the Shift database and tables. The SQL script is in [create_db.sql](https://github.com/hhalim/Shift/blob/master/Shift/Database/create_db.sql).
 
 **Cache**
 
-The use of a cache is optional, however jobs that takes advantage of using Shift progress event without a cache may overwhelm the database without a cache mechanism. 
+The use of a cache is optional, however jobs that takes advantage of Shift's progress event without a cache may overwhelm the database. The progress event can be really chatty, depending on how often the event is triggered by your jobs. 
 
-Without cache the progress event handler is set to store progress data only every 10 seconds into the SQL table, use `ServerConfig.ProgressDBInterval` setting to adjust this interval.
+Without cache the progress event handler is configured to store progress data only every 10 seconds into the SQL table, use `ServerConfig.ProgressDBInterval` setting to adjust this interval.
 
 Redis cache or Azure Cache is supported by default. You can use your custom caching solution and register using Autofac dependency injection in the Shift project. Use `Shift.DataLayer.Redis` project as your custom caching template.
 
-Set up a Redis cache, and record the cache connection string.
-
 ## Shift Client
-Reference the `Shift.dll` and `Shift.Entities` to initialize and use Shift client in your client app. It is best to have a single static Shift client per client app. The Shift job client requires the `DBConnectionString` for storage connection.
+To easily install Shift, use [nuget.org](https://www.nuget.org/packages/Shift). Manually, build the Shift project and reference the `Shift.dll` and `Shift.Entities` to initialize and use Shift client in your client app. It is best to have a single static Shift client per client app. The Shift job client requires the `DBConnectionString` for storage connection.
 ```
 class Program
 {
@@ -82,7 +78,7 @@ public class TestJob
 As a reference, check out the console app [Shift.Demo.Client](https://github.com/hhalim/Shift.Demo.Client) that demonstrates a simple use of Shift client.
 
 ## Shift Server
-To start and initialize the Shift server, reference `Shift.dll` in your server app container. The server container can be any type of windows .NET app. A simple Shift [Windows service](https://github.com/hhalim/Shift.WinService) and [Shift Azure WebJob](https://github.com/hhalim/Shift.WebJob) is already created for you.
+To easily install Shift, use [nuget.org](https://www.nuget.org/packages/Shift). Another option is to manually build Shift project and reference `Shift.dll` in your server app container. The server container can be any type of windows .NET app. A simple Shift [Windows service](https://github.com/hhalim/Shift.WinService) and [Shift Azure WebJob](https://github.com/hhalim/Shift.WebJob) is already created for you.
 ```
 class Program
 {
