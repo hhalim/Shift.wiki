@@ -53,7 +53,7 @@ Example of some settings in config file:
 |CacheConfigurationString| The cache configuration, required if UseCache is true. |
 | AssemblyFolder | The assemblies folder location required for running jobs. |
 |AssemblyListPath| The text file path and name containing the list of assemblies required for jobs. |
-| MaxRunnableJobs | Default to 100. The maximum jobs that can run per process. |
+| MaxRunnableJobs | Default to 100. The maximum jobs that can run per Shift server. |
 | EncryptionKey | Key to encrypt the serialized jobs. Must use the same encryption key as the Shift client that add jobs. |
 |ProgressDBInterval | Default to 10 seconds. The main storage interval between progress update from running jobs.|
 |ServerTimerInterval | Default to 5 seconds. The polling interval when Shift server checks job queues for runnable jobs. |
@@ -61,7 +61,7 @@ Example of some settings in config file:
 |AutoDeletePeriod| Default is 168 hours (7 days). Auto delete jobs 7 days or older. Set to null to turn off auto deletion.|
 |AutoDeleteStatus| Default to Completed. Auto delete only jobs with status defined in config. Set to null to ignore status. |
 
-If `AssemblyListPath` and `AssemblyFolder` are set, only the `AssemblyFolder` setting will be used by Shift Server. Use `AssemblyListPath` to specify specific assembly files to load, `AssemblyFolder` will load all *.DLL in the folder, no recursive path loading is supported at this time.
+If `AssemblyListPath` and `AssemblyFolder` are set, only the `AssemblyFolder` setting will be used by Shift Server. Use `AssemblyListPath` to specify specific assembly files to load, `AssemblyFolder` will load all *.DLL in the folder, no recursive path loading is supported at this time. The `AssemblyFolder` and `AssemblyListPath` can be set to empty for server app with direct references to the required job assemblies. Please refer to [Assembly Loading](https://github.com/hhalim/Shift/wiki/Assembly-Loading) for more info.
 
 The Shift server regularly deletes older jobs, which is by default any jobs older than 7 days. To turn off the auto deletion, set the `AutoDeletePeriod` to null, by default only completed jobs are deleted. To auto delete older jobs with no regard to their status, set the `AutoDeleteStatus` to null. To delete jobs with other statuses, set `AutoDeleteStatus` with multiple `JobStatus`, null is also a valid status, it means the job is ready to run. 
 ```
