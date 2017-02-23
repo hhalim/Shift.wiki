@@ -15,6 +15,8 @@ The use of a cache is optional, however jobs that takes advantage of Shift's pro
 
 Without cache the progress event handler is configured to store progress data only every 10 seconds into the SQL table, use `ServerConfig.ProgressDBInterval` setting to adjust this interval.
 
+To install Redis for windows, go to [Redis github](https://github.com/MSOpenTech/redis) project site and I recommend using their latest release [Redis-x64-<version>.msi](https://github.com/MSOpenTech/redis/releases) package to install Redis. A helpful client for Redis is the [Redis Desktop Manager](https://redisdesktop.com/).
+
 Redis cache or Azure Cache is supported by default. You can use your custom caching solution and register using Autofac dependency injection in the Shift project. Use `Shift.DataLayer.Redis` project as your custom caching template.
 
 ## Shift Client
