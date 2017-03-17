@@ -1,6 +1,6 @@
 Shift client/server can integrate successfully with message queuing infrastructure.
 
-The message queue subscriber use Shift client to add jobs similar to any Shift client apps. Here is a simple console app subscriber example with popular RabbitMQ:
+The message queue subscriber use Shift client to add jobs similar to any Shift client apps. Here is a simple console app subscriber example with popular [RabbitMQ](https://www.rabbitmq.com/):
 ```
 class Program
 {
