@@ -24,8 +24,10 @@ Use .NET config file, database, or Azure Key Vault to store the required setting
 Example of some settings in config file:
 ```
   <connectionStrings>
-    <!-- LOCAL SQL -->
+    <!--
     <add name="ShiftDBConnection" connectionString="Data Source=localhost\SQL2014;Initial Catalog=ShiftJobsDB;Integrated Security=SSPI;" providerName="System.Data.SqlClient" />
+    -->
+    <add name="ShiftDBConnection" connectionString="localhost:6379" providerName="System.Data.Redis" />
   </connectionStrings>
 
   <appSettings>
@@ -34,20 +36,30 @@ Example of some settings in config file:
     <add key="AssemblyFolder" value="client-assemblies\" />
     <!-- <add key="AssemblyListPath" value="client-assemblies\assemblylist.txt" /> -->
     <add key="ShiftPID" value="Demo123"/>
+
+    <!-- 
+    <add key="StorageMode" value="mssql" />
+    -->
+    <add key="StorageMode" value="redis" />
+
+    <!-- Set to 0 or low 1 sec for StorageMode = redis-->
+    <add key="ProgressDBInterval" value="00:00:00" />
+
+    <!-- Shift AutoDelete -->
+    <add key="AutoDeletePeriod" value="120" />
+
+    <!--
     <add key="UseCache" value="true" />
     <add key="CacheConfigurationString" value="localhost:6379"/>
-
-    <!-- Client Assemblies Settings -->
-    <add key="ClientReportFormat" value="PDF" />
-    <add key="DefaultLocalization" value="en-US" />
-    <add key="FileTemp" value="C:\myapp\temp" />
+    -->
   </appSettings>
 ```
 
 ### Configuration
 | Configuration | Description |
 |--------|-------------|
-|DBConnectionString | **Required**. Storage connection string, SQL server is currently supported.|
+|StorageMode| **Required**. Either a Redis server: 'redis' or Microsoft SQL server: 'mssql' |
+|DBConnectionString | **Required**. Storage connection string, Redis or SQL server is currently supported.|
 | ProcessID | **Required**. The name of the Shift server process that's running jobs. |
 |UseCache| Default is false. If true then the CacheConfigurationString is required.|
 |CacheConfigurationString| The cache configuration, required if UseCache is true. |
