@@ -72,4 +72,4 @@ There are also several methods to get job information and progress.
 The `appID` is required to identify jobs for multi-tenant application. The `userID` field is optional to allow status count by user's submitted jobs. Please, note that the Shift server does not run jobs by specific app or user, the Shift server use FIFO and polling to pick up jobs from the queue.
 
 ### Batch Jobs
-Shift does not support jobs chaining or batch transaction type jobs. A workaround for this is to use a parent job with multiple sub-jobs and then add and run the parent job in Shift. Please refer to [[Schedule Batch Continuation]] page.
+Shift does not have a built-in jobs chaining or batch transaction process. A workaround for this is to use a single wrapper job with multiple child jobs and then run the wrapper job in Shift. Please refer to [[Schedule Batch Continuation]] page.
