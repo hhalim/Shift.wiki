@@ -35,6 +35,7 @@ Several restrictions must be observed when adding jobs to the queue:
 * No global methods, only class methods.
 * No Async methods (Task) for jobs invocation.
 * Out and Ref parameters are not supported.
+
 Those restrictions are in place mainly because Shift server may run in a completely separate process from client app.
 
 ## Configuration
@@ -67,6 +68,8 @@ There are also several methods to get job information and progress.
 | GetJobStatusCount(string appID, string userID) | Return total count of all job statuses (running, not running, completed, stopped, with errors). Both appID and userID are optional.|
 | GetProgress(int jobID) | Return the current progress of a job from cache and DB. |
 | GetCachedProgress(int jobID) | Return the current progress of a job from cache only. |
+
+The `appID` is required to identify jobs for multi-tenant application. The `userID` field is optional to allow status count by user's submitted jobs. Please, note that the Shift server does not run jobs by specific app or user, the Shift server use FIFO and polling to pick up jobs from the queue.
 
 ### Batch Jobs
 Shift does not support jobs chaining or batch transaction type jobs. A workaround for this is to use a parent job with multiple sub-jobs and then add and run the parent job in Shift. Please refer to [[Schedule Batch Continuation]] page.
