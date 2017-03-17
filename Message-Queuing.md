@@ -29,6 +29,7 @@ class Program
 	private static void InitShiftClient()
 	{
 		var config = new Shift.ClientConfig();
+                config.StorageMode = "mssql"; 
 		config.DBConnectionString = ConfigurationManager.ConnectionStrings["ShiftDBConnection"].ConnectionString;
 		config.UseCache = Convert.ToBoolean(ConfigurationManager.AppSettings["UseCache"]);
 		config.CacheConfigurationString = ConfigurationManager.AppSettings["CacheConfigurationString"]; 
