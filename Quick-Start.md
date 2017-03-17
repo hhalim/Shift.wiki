@@ -5,22 +5,26 @@ Jobs that can be shifted and run by Shift server have to have these characterist
 
 ## Infrastructure Setup
 
-**Database**
+**Storage**
 
-Shift requires a database to store all the jobs and progress. Shift depends on Microsoft SQL 2008 and later. Run the SQL script to create the Shift database and tables. The SQL script is in [create_db.sql](https://github.com/hhalim/Shift/blob/master/Shift/Database/create_db.sql).
-
-**Cache**
-
-The use of a cache is optional, however jobs that takes advantage of Shift's progress event without a cache may overwhelm the database. The progress event can be really chatty, depending on how often the event is triggered by your jobs. 
-
-Without cache the progress event handler is configured to store progress data only every 10 seconds into the SQL table, use `ServerConfig.ProgressDBInterval` setting to adjust this interval.
+Shift requires a database to store all the jobs and progress data. Shift depends on Redis or Microsoft SQL Server 2008 and later. 
 
 To install Redis for windows, go to [Redis github](https://github.com/MSOpenTech/redis) project site and I recommend using their latest release [Redis-x64-<version>.msi](https://github.com/MSOpenTech/redis/releases) package to install Redis. A helpful client for Redis is the [Redis Desktop Manager](https://redisdesktop.com/).
 
-Redis cache or Azure Cache is supported by default. You can use your custom caching solution and register using Autofac dependency injection in the Shift project. Use `Shift.DataLayer.Redis` project as your custom caching template.
+To use SQL Server, please run the SQL script to create the Shift database and tables. The SQL script is in [create_db.sql](https://github.com/hhalim/Shift/blob/master/Shift/Database/create_db.sql).
+
+**Cache**
+
+The use of a cache is optional for SQL database, if you use Redis, no cache is required. The cache feature allows the Shift's progress event to not overwhelm the SQL database connection. The progress event can be really chatty, depending on how often the event is triggered by your jobs. 
+
+Without cache the progress event handler is by default configured to store progress data only every 10 seconds, use `ServerConfig.ProgressDBInterval` setting to adjust this interval. For Redis main storage without cache, set the `ServerConfig.ProgressDBInterval` to "00:00:00" or  "00:00:01" second. 
+
+Redis cache or Azure Cache is supported by default. You can also use other custom caching solution and register using Autofac dependency injection in the Shift project. Use `Shift.Cache.Redis` project as your custom caching template.
 
 ## Shift Client
-To easily install Shift, use [nuget.org](https://www.nuget.org/packages/Shift). Manually, build the Shift project and reference the `Shift.dll` and `Shift.Entities` to initialize and use Shift client in your client app. It is best to have a single static Shift client per client app. The Shift job client requires the `DBConnectionString` for storage connection.
+To install Shift, use [nuget.org](https://www.nuget.org/packages/Shift), then build your application. It is best to have a single static Shift client per client app. The Shift client requires the `DBConnectionString` for storage connection.
+
+Redis configuration example:
 ```
 class Program
 {
@@ -34,6 +38,30 @@ class Program
 	private static void InitShiftClient()
 	{
 		var config = new Shift.ClientConfig();
+		config.DBConnectionString = "localhost:6379";
+                config.StorageMode = "redis"; 
+                config.ProgressDBInterval = TimeSpan.Parse("00:00:00");
+		jobClient = new JobClient(config);
+	}
+}
+```
+
+
+SQL server usage and cache example:
+```
+class Program
+{
+	private static JobClient jobClient; //the Shift job client
+	static void Main(string[] args)
+	{
+		InitShiftClient();
+		//More code ...
+	}
+
+	private static void InitShiftClient()
+	{
+		var config = new Shift.ClientConfig();
+                config.StorageMode = "mssql"; 
 		config.DBConnectionString = "Data Source=localhost\SQL2014;Initial Catalog=ShiftJobsDB;Integrated Security=SSPI;";
 		config.UseCache = true;
 		config.CacheConfigurationString = "localhost:6379"; 
@@ -43,7 +71,7 @@ class Program
 }
 ```
 
-Once the Shift client is initialized, it's time to add job to the Shift queue.
+Once the Shift client is initialized, it's time to add jobs to the Shift queue.
 ```
 private static void AddJob()
 {
@@ -80,7 +108,7 @@ public class TestJob
 As a reference, check out the console app [Shift.Demo.Client](https://github.com/hhalim/Shift.Demo.Client) that demonstrates a simple use of Shift client.
 
 ## Shift Server
-To easily install Shift, use [nuget.org](https://www.nuget.org/packages/Shift). Another option is to manually build Shift project and reference `Shift.dll` in your server app container. The server container can be any type of windows .NET app. Simple Shift containers [Windows service](https://github.com/hhalim/Shift.WinService) and [Shift Azure WebJob](https://github.com/hhalim/Shift.WebJob) are also provided.
+To easily install Shift, use [nuget.org](https://www.nuget.org/packages/Shift). Another option is to manually build Shift project and reference `Shift.dll` in your server app container. The server container can be any type of windows .NET app. Simple Shift containers [Windows service](https://github.com/hhalim/Shift.WinService) and [Shift Azure WebJob](https://github.com/hhalim/Shift.WebJob) are already provided.
 ```
 class Program
 {
@@ -101,10 +129,10 @@ class Program
 		config.AssemblyListPath = "client-assemblies\assemblylist.txt";
 		config.MaxRunnableJobs = 100;
 		config.ProcessID = "ShiftDemo123"; //demo/testing ID
+                config.StorageMode = "mssql"; 
 		config.DBConnectionString = "Data Source=localhost\SQL2014;Initial Catalog=ShiftJobsDB;Integrated Security=SSPI;";
 		config.UseCache = true;
 		config.CacheConfigurationString = "localhost:6379";
-		//options.EncryptionKey = "[OPTIONAL_ENCRYPTIONKEY]"; //optional, will encrypt parameters in DB if filled
 
 		jobServer = new JobServer(config);
 	}
