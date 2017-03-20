@@ -1,4 +1,4 @@
-# Redis
+## Redis
 Redis is a fast No SQL storage solution. 
 
 If you're new to it, there are few things to pay attention to:
