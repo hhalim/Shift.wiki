@@ -1,7 +1,7 @@
 ## Redis
-Redis is a fast No SQL storage solution. 
+[Redis](https://redis.io/) is an open source (BSD licensed), in-memory data structure store, used as a database, cache and message broker. 
 
-If you're new to it, there are few things to pay attention to:
+If you're new to Redos, there are few things to pay attention to:
 - Single threaded, mostly.
 - No indexing, join, views, etc.
 - Sorting must be done manually using [sorted set](https://redis.io/topics/data-types). Shift has no built in sorting other than sort by job ID.
