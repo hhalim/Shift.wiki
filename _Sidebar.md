@@ -7,6 +7,8 @@
 
 [[Assembly Loading]]
 
+[[Redis]]
+
 [[Stop Jobs]]
 
 [[Schedule Batch Continuation]]
