@@ -1,4 +1,6 @@
-Shift server uses destructive Thread.Abort() to stop a long running job. The Shift server does not use System.Threading.Tasks to run jobs, instead it creates a `new Thread()` for each job to enable a hard stop for long running processes. This ensures that running jobs are completely stopped when being asked to.
+Shift server uses destructive `Thread.Abort()` to stop a long running job. The Shift server does not use System.Threading.Tasks to run jobs, instead it creates a `new Thread()` for each job to enable a hard stop for long running processes. This ensures that running jobs are completely stopped when being asked to.
+
+To prevent `Thread.Abort()` in your job/task, use the `Thread.BeginCriticalRegion` and `Thread.EndCriticalRegion`, as detailed in MSDN [here](https://msdn.microsoft.com/en-us/library/system.threading.thread.begincriticalregion.aspx).
 
 After an exhaustive research on using managed thread and cancellation token, I came to the conclusion that it's not the right one for what I'm trying to accomplish with the Shift server, I may change my opinion when I find a good way to stop long running jobs. 
 
