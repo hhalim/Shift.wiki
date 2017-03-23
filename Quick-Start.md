@@ -40,7 +40,6 @@ class Program
 		var config = new Shift.ClientConfig();
 		config.DBConnectionString = "localhost:6379";
                 config.StorageMode = "redis"; 
-                config.ProgressDBInterval = TimeSpan.Parse("00:00:00");
 		jobClient = new JobClient(config);
 	}
 }
