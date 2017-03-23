@@ -43,7 +43,7 @@ class Program
 	{
 		var config = new Shift.ClientConfig();
 		config.DBConnectionString = "localhost:6379";
-                config.StorageMode = "redis"; 
+		config.StorageMode = "redis"; 
 		jobClient = new JobClient(config);
 	}
 }
@@ -64,7 +64,7 @@ class Program
 	private static void InitShiftClient()
 	{
 		var config = new Shift.ClientConfig();
-                config.StorageMode = "mssql"; 
+		config.StorageMode = "mssql"; 
 		config.DBConnectionString = "Data Source=localhost\SQL2014;Initial Catalog=ShiftJobsDB;Integrated Security=SSPI;";
 		config.UseCache = true;
 		config.CacheConfigurationString = "localhost:6379"; 
@@ -80,7 +80,7 @@ private static void AddJob()
 {
 	var job = new TestJob();
 	var progress = new SynchronousProgress<ProgressInfo>();
-        var token = (new CancellationTokenSource()).Token; 
+	var token = (new CancellationTokenSource()).Token; 
 	var jobID = jobClient.Add("Shift.Demo.Client", () => job.Start("Hello World", progress, token));
 }
 
@@ -93,6 +93,11 @@ public class TestJob
 		var note = "";
 		for (var i = 0; i < total; i++)
 		{
+			if (token.IsCancellationRequested)
+			{
+				token.ThrowIfCancellationRequested(); //throw OperationCanceledException
+			}
+			
 			note += i + " - " + value + "<br/> \n";
 
 			var pInfo = new ProgressInfo();
@@ -101,7 +106,7 @@ public class TestJob
 			if (progress != null)
 				progress.Report(pInfo);
 
-			Thread.Sleep(2500);
+			Thread.Sleep(2500); //do work here
 		}
 
 		return;
@@ -135,7 +140,7 @@ class Program
 		config.AssemblyFolder = "client-assemblies\";
 		config.MaxRunnableJobs = 100;
 		config.ProcessID = "ShiftDemo123"; //demo/testing ID
-                config.StorageMode = "redis"; 
+		config.StorageMode = "redis"; 
 		config.DBConnectionString = "localhost:6379";
 		config.ProgressDBInterval = TimeSpan.Parse("00:00:00");
 
@@ -165,7 +170,7 @@ class Program
 		config.AssemblyFolder = "client-assemblies\";
 		config.MaxRunnableJobs = 100;
 		config.ProcessID = "ShiftDemo123"; //demo/testing ID
-                config.StorageMode = "mssql"; 
+		config.StorageMode = "mssql"; 
 		config.DBConnectionString = "Data Source=localhost\SQL2014;Initial Catalog=ShiftJobsDB;Integrated Security=SSPI;";
 		config.UseCache = true;
 		config.CacheConfigurationString = "localhost:6379";

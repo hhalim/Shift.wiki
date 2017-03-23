@@ -10,7 +10,8 @@ Complex long running job that report progress can be added easily.
 ```
 var job = new TestJob();
 var progress = new SynchronousProgress<ProgressInfo>();
-var jobID = jobClient.Add("Shift.Demo.Client", () => job.Start("Hello World!", progress));
+var token = (new CancellationTokenSource()).Token; 
+var jobID = jobClient.Add("Shift.Demo.Client", () => job.Start("Hello World", progress, token));
 ```
 **Please note** that the progress object added by the Shift client is only a *placeholder* that tells the Shift server to expect a progress event call. The progress object will be *replaced* by a new server side `SynchronousProgress` instance before running the job.
 
