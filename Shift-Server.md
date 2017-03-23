@@ -38,6 +38,11 @@ Example of some settings in config file:
     <add key="ShiftPID" value="Demo123"/>
 
     <!-- 
+    <add key="ThreadMode" value="thread"/>
+    -->
+    <add key="ThreadMode" value="task" />
+
+    <!-- 
     <add key="StorageMode" value="mssql" />
     -->
     <add key="StorageMode" value="redis" />
@@ -72,6 +77,7 @@ Example of some settings in config file:
 |ServerTimerInterval2 | Default to 10 seconds. The polling interval when Shift server runs internal cleanup. |
 |AutoDeletePeriod| Default is 168 hours (7 days). Auto delete jobs 7 days or older. Set to null to turn off auto deletion.|
 |AutoDeleteStatus| Default to Completed. Auto delete only jobs with status defined in config. Set to null to ignore status. |
+|ThreadMode| Default to "task". Run jobs using the [System.Threading.Tasks](https://msdn.microsoft.com/en-us/library/system.threading.tasks(v=vs.110).aspx) or [System.Threading.Thread](https://msdn.microsoft.com/en-us/library/system.threading.thread(v=vs.110).aspx) |
 
 If `AssemblyListPath` and `AssemblyFolder` are set, only the `AssemblyFolder` setting will be used by Shift Server. Use `AssemblyListPath` to specify specific assembly files to load, `AssemblyFolder` will load all *.DLL in the folder, no recursive path loading is supported at this time. The `AssemblyFolder` and `AssemblyListPath` can be set to empty for server app with direct references to the required job assemblies. Please refer to [Assembly Loading](https://github.com/hhalim/Shift/wiki/Assembly-Loading) for more info.
 

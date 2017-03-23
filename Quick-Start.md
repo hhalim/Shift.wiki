@@ -5,6 +5,10 @@ Jobs that can be shifted and run by Shift server have to have these characterist
 
 ## Infrastructure Setup
 
+**.NET Framework**
+
+Requires .NET Framework 4.6.1
+
 **Storage**
 
 Shift requires a database to store all the jobs and progress data. Shift depends on Redis or Microsoft SQL Server 2008 and later. 
@@ -40,7 +44,6 @@ class Program
 		var config = new Shift.ClientConfig();
 		config.DBConnectionString = "localhost:6379";
                 config.StorageMode = "redis"; 
-                config.ProgressDBInterval = TimeSpan.Parse("00:00:00");
 		jobClient = new JobClient(config);
 	}
 }
@@ -77,12 +80,13 @@ private static void AddJob()
 {
 	var job = new TestJob();
 	var progress = new SynchronousProgress<ProgressInfo>();
-	var jobID = jobClient.Add("Shift.Demo.Client", () => job.Start("Hello World", progress));
+        var token = (new CancellationTokenSource()).Token; 
+	var jobID = jobClient.Add("Shift.Demo.Client", () => job.Start("Hello World", progress, token));
 }
 
 public class TestJob
 {
-	public void Start(string value, IProgress<ProgressInfo> progress)
+	public void Start(string value, IProgress<ProgressInfo> progress, CancellationToken token)
 	{
 		var total = 10;
 
@@ -109,6 +113,8 @@ As a reference, check out the console app [Shift.Demo.Client](https://github.com
 
 ## Shift Server
 To easily install Shift, use [nuget.org](https://www.nuget.org/packages/Shift). Another option is to manually build Shift project and reference `Shift.dll` in your server app container. The server container can be any type of windows .NET app. Simple Shift containers [Windows service](https://github.com/hhalim/Shift.WinService) and [Shift Azure WebJob](https://github.com/hhalim/Shift.WebJob) are already provided.
+
+Using the Redis storage option:
 ```
 class Program
 {
@@ -126,7 +132,37 @@ class Program
 	private static void InitShiftServer()
 	{
 		var config = new Shift.ServerConfig();
-		config.AssemblyListPath = "client-assemblies\assemblylist.txt";
+		config.AssemblyFolder = "client-assemblies\";
+		config.MaxRunnableJobs = 100;
+		config.ProcessID = "ShiftDemo123"; //demo/testing ID
+                config.StorageMode = "redis"; 
+		config.DBConnectionString = "localhost:6379";
+		config.ProgressDBInterval = TimeSpan.Parse("00:00:00");
+
+		jobServer = new JobServer(config);
+	}
+}
+```
+
+Using the SQL storage mode:
+```
+class Program
+{
+	private static JobServer jobServer;
+
+	static void Main(string[] args)
+	{
+		InitShiftServer();
+
+		//Additional code here....
+
+		jobServer.StopServer(); //always stop server before terminating app
+	}
+	
+	private static void InitShiftServer()
+	{
+		var config = new Shift.ServerConfig();
+		config.AssemblyFolder = "client-assemblies\";
 		config.MaxRunnableJobs = 100;
 		config.ProcessID = "ShiftDemo123"; //demo/testing ID
                 config.StorageMode = "mssql"; 
@@ -136,7 +172,6 @@ class Program
 
 		jobServer = new JobServer(config);
 	}
-
 }
 ```
 
