@@ -21,12 +21,12 @@ To use SQL Server, please run the SQL script to create the Shift database and ta
 
 The use of a cache is optional for SQL database, if you use Redis, no cache is required. The cache feature allows the Shift's progress event to not overwhelm the SQL database connection. The progress event can be really chatty, depending on how often the event is triggered by your jobs. 
 
-Without cache the progress event handler is by default configured to store progress data only every 10 seconds, use `ServerConfig.ProgressDBInterval` setting to adjust this interval. For Redis main storage without cache, set the `ServerConfig.ProgressDBInterval` to "00:00:00" or  "00:00:01" second. 
+Without cache the progress event handler is by default configured to store progress data only every 10 seconds, use `ServerConfig.ProgressDBInterval` server setting to adjust this interval. For Redis main storage without cache, set the `ServerConfig.ProgressDBInterval` to "00:00:00" or  "00:00:01" second. 
 
 Redis cache or Azure Cache is supported by default. You can also use other custom caching solution and register using Autofac dependency injection in the Shift project. Use `Shift.Cache.Redis` project as your custom caching template.
 
 ## Shift Client
-To install Shift, use [nuget.org](https://www.nuget.org/packages/Shift), then build your application. It is best to have a single static Shift client per client app. The Shift client requires the `DBConnectionString` for storage connection.
+Use [nuget.org](https://www.nuget.org/packages/Shift) to install Shift then build your application. It is best to have a single static Shift client per client app. The Shift client requires the `DBConnectionString` for storage connection.
 
 Redis configuration example:
 ```
@@ -117,7 +117,7 @@ public class TestJob
 As a reference, check out the console app [Shift.Demo.Client](https://github.com/hhalim/Shift.Demo.Client) that demonstrates a simple use of Shift client.
 
 ## Shift Server
-To easily install Shift, use [nuget.org](https://www.nuget.org/packages/Shift). Another option is to manually build Shift project and reference `Shift.dll` in your server app container. The server container can be any type of windows .NET app. Simple Shift containers [Windows service](https://github.com/hhalim/Shift.WinService) and [Shift Azure WebJob](https://github.com/hhalim/Shift.WebJob) are already provided.
+Use [nuget.org](https://www.nuget.org/packages/Shift) to install Shift and all dependencies. Another option is to manually build Shift project and reference `Shift.dll` in your server container. The server container can be any type of windows .NET app. Example Shift servers containers using [Windows service](https://github.com/hhalim/Shift.WinService) or [Shift Azure WebJob](https://github.com/hhalim/Shift.WebJob) are already provided.
 
 Using the Redis storage option:
 ```
@@ -182,4 +182,4 @@ class Program
 
 As a reference, use the demo console app [Shift.Demo.Server](https://github.com/hhalim/Shift.Demo.Server). Run both the demo client and server to see Shift in action.
 
-For other configuration options and detailed explanations, see [[Shift Client]] and [[Shift Server]] pages.
+For other configuration options and detailed explanations, to go [[Shift Client]] and [[Shift Server]] pages.
