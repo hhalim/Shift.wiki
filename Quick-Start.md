@@ -5,6 +5,10 @@ Jobs that can be shifted and run by Shift server have to have these characterist
 
 ## Infrastructure Setup
 
+**.NET Framework**
+
+Requires .NET Framework 4.6.1
+
 **Storage**
 
 Shift requires a database to store all the jobs and progress data. Shift depends on Redis or Microsoft SQL Server 2008 and later. 
