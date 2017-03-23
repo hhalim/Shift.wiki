@@ -1,3 +1,39 @@
+Shift server uses two thread mode to run jobs, the [System.Threading.Tasks](https://msdn.microsoft.com/en-us/library/system.threading.tasks(v=vs.110).aspx) or [System.Threading.Thread](https://msdn.microsoft.com/en-us/library/system.threading.thread(v=vs.110).aspx). It is by default uses the managed thread pool Tasks.
+
+The System.Threading.Tasks allows the .NET framework to manage the Tasks life-cycle automatically, it also allows the server to notify the client when the task is being canceled. To allow client jobs to be notified, the job parameters must use `CancellationToken` place holder.
+
+```
+private static void AddJob()
+{
+	var job = new TestJob();
+	var progress = new SynchronousProgress<ProgressInfo>();
+        var token = (new CancellationTokenSource()).Token; 
+	var jobID = jobClient.Add("Shift.Demo.Client", () => job.Start("Hello World", progress, token));
+}
+
+public class TestJob
+{
+	public void Start(string value, IProgress<ProgressInfo> progress, CancellationToken token)
+	{
+	        var total = 10;
+
+		var note = "";
+		for (var i = 0; i < total; i++)
+		{
+                        if (token.IsCancellationRequested)
+                        {
+                            token.ThrowIfCancellationRequested(); //throw OperationCanceledException
+                        }
+
+                        //Report progress here
+                        //Do long running work here
+		}
+
+		return;
+	}
+}
+```
+
 Shift server uses destructive `Thread.Abort()` to stop a long running job. The Shift server does not use System.Threading.Tasks to run jobs, instead it creates a `new Thread()` for each job to enable a hard stop for long running processes. This ensures that running jobs are completely stopped when being asked to.
 
 To prevent `Thread.Abort()` in your job/task, use the `Thread.BeginCriticalRegion` and `Thread.EndCriticalRegion`, as detailed in MSDN [here](https://msdn.microsoft.com/en-us/library/system.threading.thread.begincriticalregion.aspx).
