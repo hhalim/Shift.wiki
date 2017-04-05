@@ -1,7 +1,10 @@
-Shift server uses two thread mode to run jobs, the [System.Threading.Tasks](https://msdn.microsoft.com/en-us/library/system.threading.tasks(v=vs.110).aspx) or [System.Threading.Thread](https://msdn.microsoft.com/en-us/library/system.threading.thread(v=vs.110).aspx). It is by default uses the managed thread pool Tasks.
+Shift server is able to run jobs with either the [System.Threading.Tasks](https://msdn.microsoft.com/en-us/library/system.threading.tasks(v=vs.110).aspx) or [System.Threading.Thread](https://msdn.microsoft.com/en-us/library/system.threading.thread(v=vs.110).aspx), by default it uses the managed thread pool Tasks.
 
-The System.Threading.Tasks allows the .NET framework to manage the Tasks life-cycle automatically, it also allows the server to notify the client when the task is being canceled. To allow client jobs to be notified, the job parameters must use `CancellationToken` place holder. Here is an MSDN Article [How to Cancel a Task and Its Children]{https://msdn.microsoft.com/en-us/library/dd537607(v=vs.110).aspx}
+The System.Threading.Tasks allows the .NET framework to manage the Tasks life-cycle automatically, it also allows the server to notify the client when the task is being canceled. To allow client jobs to be notified, use `CancellationToken` place holder as another optional parameter in each of your jobs. More details is in MSDN article [How to Cancel a Task and Its Children](https://msdn.microsoft.com/en-us/library/dd537607(v=vs.110).aspx)
 
+The cancellation token is a placeholder to notify Shift server that the job is able to handle cancellation requests when notified. Shift server will instantiate its own cancellation token and pass it to the job before invocation, read the [JobServer.CreateTaskOrThread()](https://github.com/hhalim/Shift/blob/master/Shift/JobServer.cs) method for more info.
+
+An example of adding cancellation token to the job parameter:
 ```
 private static void AddJob()
 {
@@ -34,7 +37,7 @@ public class TestJob
 }
 ```
 
-When the ThreadMode is set to "thread", Shift server will use System.Threading.Thread. To stop jobs, Thread uses destructive `Thread.Abort()`. The server creates a `new Thread()` for each job to enable a hard stop for long running processes. This ensures that running jobs are completely stopped when being asked to, however, this method may produce unreleased resources from the thread, only completely recycling the main server process will guarantee a clean disposal of resources.
+When the ThreadMode is set to "thread", Shift server will use System.Threading.Thread. To stop jobs, Thread uses destructive `Thread.Abort()`. The server creates a `new Thread()` for each job to enable a hard stop for long running processes. This ensures that running jobs are completely stopped when being asked to, however, this method may produce unreleased resources from the thread, only recycling the server process will guarantee a clean disposal of resources.
 
 To prevent `Thread.Abort()` in your job/task, use the `Thread.BeginCriticalRegion` and `Thread.EndCriticalRegion`, as detailed in MSDN [here](https://msdn.microsoft.com/en-us/library/system.threading.thread.begincriticalregion.aspx).
 
