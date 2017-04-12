@@ -15,13 +15,15 @@ Shift requires a database to store all the jobs and progress data. Shift depends
 
 To install Redis for windows, go to [Redis github](https://github.com/MSOpenTech/redis) project site and I recommend using their latest release [Redis-x64-<version>.msi](https://github.com/MSOpenTech/redis/releases) package to install Redis. A helpful client for Redis is the [Redis Desktop Manager](https://redisdesktop.com/).
 
+To install MongoDB, go to [MongoDB](https://www.mongodb.com/) and download the [Community Server](https://www.mongodb.com/download-center) edition.
+
 To use SQL Server, please run the SQL script to create the Shift database and tables. The SQL script is in [create_db.sql](https://github.com/hhalim/Shift/blob/master/Shift/Database/create_db.sql).
 
 **Cache**
 
-The use of a cache is optional for SQL database, if you use Redis, no cache is required. The cache feature allows the Shift's progress event to not overwhelm the SQL database connection. The progress event can be really chatty, depending on how often the event is triggered by your jobs. 
+The use of cache is optional only for Microsoft SQL database, other storage options do not use the cache feature. The cache feature allows the Shift's progress event to not overwhelm the SQL database connection. The progress event can be very chatty, depending on how often the event is triggered by your jobs. 
 
-Without cache the progress event handler is by default configured to store progress data only every 10 seconds, use `ServerConfig.ProgressDBInterval` server setting to adjust this interval. For Redis main storage without cache, set the `ServerConfig.ProgressDBInterval` to "00:00:00" or  "00:00:01" second. 
+Without cache the progress event handler is by default configured to store progress data every 10 seconds, use `ServerConfig.ProgressDBInterval` server setting to adjust this interval. For Redis or MongoDB storage without cache, set the `ServerConfig.ProgressDBInterval` to "00:00:00" or low value, such as "00:00:01" second. 
 
 Redis cache or Azure Cache is supported by default. You can also use other custom caching solution and register using Autofac dependency injection in the Shift project. Use `Shift.Cache.Redis` project as your custom caching template.
 
