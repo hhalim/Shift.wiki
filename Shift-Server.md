@@ -26,6 +26,7 @@ Example of some settings in config file:
   <connectionStrings>
     <!--
     <add name="ShiftDBConnection" connectionString="Data Source=localhost\SQL2014;Initial Catalog=ShiftJobsDB;Integrated Security=SSPI;" providerName="System.Data.SqlClient" />
+    <add name="ShiftDBConnection" connectionString="mongodb://localhost" providerName="MongoDB" />
     -->
     <add name="ShiftDBConnection" connectionString="localhost:6379" providerName="System.Data.Redis" />
   </connectionStrings>
@@ -38,12 +39,8 @@ Example of some settings in config file:
     <add key="ShiftPID" value="Demo123"/>
 
     <!-- 
-    <add key="ThreadMode" value="thread"/>
-    -->
-    <add key="ThreadMode" value="task" />
-
-    <!-- 
     <add key="StorageMode" value="mssql" />
+    <add key="StorageMode" value="mongo" />
     -->
     <add key="StorageMode" value="redis" />
 
@@ -63,7 +60,7 @@ Example of some settings in config file:
 ### Configuration
 | Configuration | Description |
 |--------|-------------|
-|StorageMode| **Required**. Either a Redis server: 'redis' or Microsoft SQL server: 'mssql' |
+|StorageMode| **Required**. Either a Redis server: 'redis', MongoDB "mongo", or Microsoft SQL server: 'mssql' |
 |DBConnectionString | **Required**. Storage connection string, Redis or SQL server is currently supported.|
 | ProcessID | **Required**. The name of the Shift server process that's running jobs. |
 |UseCache| Default is false. If true then the CacheConfigurationString is required.|
@@ -77,7 +74,7 @@ Example of some settings in config file:
 |ServerTimerInterval2 | Default to 10 seconds. The polling interval when Shift server runs internal cleanup. |
 |AutoDeletePeriod| Default is 168 hours (7 days). Auto delete jobs 7 days or older. Set to null to turn off auto deletion.|
 |AutoDeleteStatus| Default to Completed. Auto delete only jobs with status defined in config. Set to null to ignore status. |
-|ThreadMode| Default to "task". Run jobs using the [System.Threading.Tasks](https://msdn.microsoft.com/en-us/library/system.threading.tasks(v=vs.110).aspx) or [System.Threading.Thread](https://msdn.microsoft.com/en-us/library/system.threading.thread(v=vs.110).aspx) |
+|PollingOnce| Default to false. Set the server polling to run only once if set to true. Useful for debugging and testing.  |
 
 If `AssemblyListPath` and `AssemblyFolder` are set, only the `AssemblyFolder` setting will be used by Shift Server. Use `AssemblyListPath` to specify specific assembly files to load, `AssemblyFolder` will load all *.DLL in the folder, no recursive path loading is supported at this time. The `AssemblyFolder` and `AssemblyListPath` can be set to empty for server app with direct references to the required job assemblies. Please refer to [Assembly Loading](https://github.com/hhalim/Shift/wiki/Assembly-Loading) for more info.
 
