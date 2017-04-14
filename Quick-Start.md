@@ -15,7 +15,7 @@ Shift requires a database to store all the jobs and progress data. Shift depends
 
 To install Redis for windows, go to [Redis github](https://github.com/MSOpenTech/redis) project site and I recommend using their latest release [Redis-x64-<version>.msi](https://github.com/MSOpenTech/redis/releases) package to install Redis. A helpful client for Redis is the [Redis Desktop Manager](https://redisdesktop.com/).
 
-To install MongoDB, go to [MongoDB](https://www.mongodb.com/) and download the [Community Server](https://www.mongodb.com/download-center) edition.
+To install MongoDB, go to [MongoDB](https://www.mongodb.com/) and download the [Community Server](https://www.mongodb.com/download-center) edition. Use the documentation to [Install MongoDB Community Edition on Windows] (https://docs.mongodb.com/manual/tutorial/install-mongodb-on-windows/).
 
 To use SQL Server, please run the SQL script to create the Shift database and tables. The SQL script is in [create_db.sql](https://github.com/hhalim/Shift/blob/master/Shift/Database/create_db.sql).
 
