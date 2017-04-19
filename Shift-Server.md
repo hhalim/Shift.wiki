@@ -72,13 +72,15 @@ Example of some settings in config file:
 |ProgressDBInterval | Default to 10 seconds. The main storage interval between progress update from running jobs.|
 |ServerTimerInterval | Default to 5 seconds. The polling interval when Shift server checks job queues for runnable jobs. |
 |ServerTimerInterval2 | Default to 10 seconds. The polling interval when Shift server runs internal cleanup. |
-|AutoDeletePeriod| Default is 168 hours (7 days). Auto delete jobs 7 days or older. Set to null to turn off auto deletion.|
+|AutoDeletePeriod| Default is none/null. Auto delete jobs in # hours or older. Set to null to turn off auto deletion.|
 |AutoDeleteStatus| Default to Completed. Auto delete only jobs with status defined in config. Set to null to ignore status. |
 |PollingOnce| Default to false. Set the server polling to run only once if set to true. Useful for debugging and testing.  |
 
 If `AssemblyListPath` and `AssemblyFolder` are set, only the `AssemblyFolder` setting will be used by Shift Server. Use `AssemblyListPath` to specify specific assembly files to load, `AssemblyFolder` will load all *.DLL in the folder, no recursive path loading is supported at this time. The `AssemblyFolder` and `AssemblyListPath` can be set to empty for server app with direct references to the required job assemblies. Please refer to [Assembly Loading](https://github.com/hhalim/Shift/wiki/Assembly-Loading) for more info.
 
-The Shift server regularly deletes older jobs, which is by default any jobs older than 7 days. To turn off the auto deletion, set the `AutoDeletePeriod` to null, by default only completed jobs are deleted. To auto delete older jobs with no regard to their status, set the `AutoDeleteStatus` to null. To delete jobs with other statuses, set `AutoDeleteStatus` with multiple `JobStatus`, null is also a valid status, it means the job is ready to run. 
+The Shift server can automatically deletes older jobs. To turn it on, set `AutoDeletePeriod` in hours increment, to turn it off, set the `AutoDeletePeriod` to null. 
+
+By default only completed jobs are deleted. To auto delete older jobs with no regard to their status, set the `AutoDeleteStatus` to null. To delete jobs with other statuses, set `AutoDeleteStatus` with multiple `JobStatus`, null is also a valid status, null value means the job is ready to run. 
 ```
 config.AutoDeleteStatus = new List<JobStatus?> { JobStatus.Stopped, JobStatus.Completed }; //Auto delete only jobs that had Stopped or Completed 
 ```
