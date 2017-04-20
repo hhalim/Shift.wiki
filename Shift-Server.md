@@ -1,6 +1,6 @@
-The server component retrieves available jobs and executes commands from clients. The server is a simple .NET library, not an executable and needs to run inside a container app, such as ASP.NET, WPF, WinForm, Azure WebJob, or Windows service. Multiple server apps can run side by side safely with unique process ID.
+The server component retrieves available jobs and executes commands from clients. The server is a simple .NET library, not an executable and it needs to run inside a .NET container application, such as ASP.NET, WPF, WinForm, Azure WebJob, or Windows service. Each Shift server can have multiple workers, multiple server apps can also run side by side safely with unique process ID.
 
-The Shift server polls the job queue in regular interval and retrieves ready to run jobs based on first-in, first-out method. The FIFO method can be interrupted based on `run-now` command from clients, the server will attempt to retrieve `run-now` jobs first and without regards to the FIFO creation order. 
+The Shift server polls the job queue in regular interval and retrieves ready to run jobs based on first-in, first-out method. The FIFO method can be interrupted based on `run-now` command from clients, the server will attempt to retrieve `run-now` jobs first and without regards to the FIFO creation order. The workers in each server run in order according to their creation ID, which starts from 1. For example, with 2 workers, the ID will be given as #1 and #2. When the server attempts to retrieve jobs, the first worker #1 will try to pull as many jobs up to the `MaxRunnableJobs` setting, then the second worker #2 will do the same thing. The server actions are always done in order according to the worker ID, so worker #1, #2, #3, etc. and it repeats itself automatically for every actions (pulling and running jobs, stopping jobs, clean up, etc.).
 
 Two runnable server apps projects are included as quick start templates:
 - [Shift.WinService](https://github.com/hhalim/Shift.WinService) is the standalone Windows service server component, multiple services can be installed in the same server. 
@@ -8,8 +8,10 @@ Two runnable server apps projects are included as quick start templates:
 
 To enable the Shift.Server apps to run jobs shifted from the client apps, the server apps must have:
 - All assembly dependencies loaded by the Shift server on start.  
+
 There are two dynamic ways to load dependencies. You can set the path location of the assemblies in `AssemblyFolder` configuration or list assembly locations in the assembly list text file set in `AssemblyListPath`. With dynamic loading, any assembly files changes only requires simple Shift server restart.  
 You can also reference assembly files directly before server compilation, however any changes may require recompiling your entire server app.  
+
 An example of the possible content of the assembly list text file:
 ```
 C:\ShiftServer\dependencies\demo.businesslayer.dll
@@ -20,8 +22,9 @@ dependencies\contoso\contoso.timers.dll
 ```
 
 - Required application settings, database, cache or Azure settings.  
-Use .NET config file, database, or Azure Key Vault to store the required settings. Also the needed settings by running jobs must be retrievable in the app.config file or any reachable permanent storage.  
-Example of some settings in config file:
+Use .NET config file, database, or Azure Key Vault to store the required settings. Also all settings required by running jobs must be retrievable in the app.config or web.config file or any reachable global storage directly from those jobs.
+  
+Example of possible settings in config file:
 ```
   <connectionStrings>
     <!--
@@ -68,6 +71,7 @@ Example of some settings in config file:
 | AssemblyFolder | The assemblies folder location required for running jobs. |
 |AssemblyListPath| The text file path and name containing the list of assemblies required for jobs. |
 | MaxRunnableJobs | Default to 100. The maximum jobs that can run per Shift server. |
+| Workers | Default to 1. Workers per server. |
 | EncryptionKey | Key to encrypt the serialized jobs. Must use the same encryption key as the Shift client that add jobs. |
 |ProgressDBInterval | Default to 10 seconds. The main storage interval between progress update from running jobs.|
 |ServerTimerInterval | Default to 5 seconds. The polling interval when Shift server checks job queues for runnable jobs. |
@@ -75,12 +79,16 @@ Example of some settings in config file:
 |AutoDeletePeriod| Default is none/null. Auto delete jobs in # hours or older. Set to null to turn off auto deletion.|
 |AutoDeleteStatus| Default to Completed. Auto delete only jobs with status defined in config. Set to null to ignore status. |
 |PollingOnce| Default to false. Set the server polling to run only once if set to true. Useful for debugging and testing.  |
+| ForceStopServer| Default to false. Force the server to quit, don't wait for any running jobs to run to completion. |
+| StopServerDelay | Default to 30000 ms. The server waits up to ### before it quits. |
+
+By default, when stopping a server, the Shift server will attempt to stop running jobs and wait until all running they are stopped or if not cancellable to finish to 100% completion. Setting the `ForceStopServer` to true allows the server application to quit without waiting, however this may leave some running jobs into a zombie state, where their status in storage is marked as running, but in reality, they're not. Restarting the server with the same process ID and number of workers will generally clean up the zombie jobs and mark them having an error and failed. If restarting server does not work, then changing status directly in storage will be necessary.
 
 If `AssemblyListPath` and `AssemblyFolder` are set, only the `AssemblyFolder` setting will be used by Shift Server. Use `AssemblyListPath` to specify specific assembly files to load, `AssemblyFolder` will load all *.DLL in the folder, no recursive path loading is supported at this time. The `AssemblyFolder` and `AssemblyListPath` can be set to empty for server app with direct references to the required job assemblies. Please refer to [Assembly Loading](https://github.com/hhalim/Shift/wiki/Assembly-Loading) for more info.
 
-The Shift server can automatically deletes older jobs. To turn it on, set `AutoDeletePeriod` in hours increment, to turn it off, set the `AutoDeletePeriod` to null. 
+The Shift server can automatically deletes older jobs. To turn it on, set `AutoDeletePeriod` in a set of hours, to turn it off, set the `AutoDeletePeriod` to null. 
 
-By default only completed jobs are deleted. To auto delete older jobs with no regard to their status, set the `AutoDeleteStatus` to null. To delete jobs with other statuses, set `AutoDeleteStatus` with multiple `JobStatus`, null is also a valid status, null value means the job is ready to run. 
+By default only completed jobs are deleted. To auto delete older jobs with no regard to their status, set the `AutoDeleteStatus` to null. To delete jobs with other statuses, set `AutoDeleteStatus` with multiple `JobStatus`, null is also a valid status, null value is equivalent to job is ready to run. 
 ```
 config.AutoDeleteStatus = new List<JobStatus?> { JobStatus.Stopped, JobStatus.Completed }; //Auto delete only jobs that had Stopped or Completed 
 ```
