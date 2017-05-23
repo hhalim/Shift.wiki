@@ -7,7 +7,7 @@
 
 [[Assembly Loading]]
 
-[[Redis]]
+[[Database Connection]]
 
 [[Stop Jobs]]
 
