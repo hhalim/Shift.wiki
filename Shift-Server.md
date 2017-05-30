@@ -65,7 +65,7 @@ Example of possible settings in config file:
 |--------|-------------|
 |StorageMode| **Required**. Either a Redis server: 'redis', MongoDB "mongo", or Microsoft SQL server: 'mssql' |
 |DBConnectionString | **Required**. Storage connection string, Redis or SQL server is currently supported.|
-| ProcessID | **Required**. The name of the Shift server process that's running jobs. |
+| ProcessID | The identification of the Shift server process that's running the jobs. |
 |UseCache| Default is false. If true then the CacheConfigurationString is required.|
 |CacheConfigurationString| The cache configuration, required if UseCache is true. |
 | AssemblyFolder | The assemblies folder location required for running jobs. |
@@ -82,7 +82,9 @@ Example of possible settings in config file:
 | ForceStopServer| Default to false. Force the server to quit, don't wait for any running jobs to run to completion. |
 | StopServerDelay | Default to 30000 ms. The server waits up to ### before it quits. |
 
-By default, when stopping a server, the Shift server will attempt to stop running jobs and wait until all running they are stopped or if not cancellable to finish to 100% completion. Setting the `ForceStopServer` to true allows the server application to quit without waiting, however this may leave some running jobs into a zombie state, where their status in storage is marked as running, but in reality, they're not. Restarting the server with the same process ID and number of workers will generally clean up the zombie jobs and mark them having an error and failed. If restarting server does not work, then changing status directly in storage will be necessary.
+By default, when stopping a server, the Shift server will attempt to stop running jobs and wait until all running they are stopped or if not cancellable to finish to 100% completion. Setting the `ForceStopServer` to true allows the server application to quit without waiting, however this may leave some running jobs into a zombie state, where their status in storage is marked as running, but in reality, they're not. Restarting the server with the same process ID and number of workers will generally clean up the zombie jobs and mark them having an error and failed. If restarting server does not work, then changing job's status directly in storage will be necessary.
+
+Shift `ProcessID` setting is not required, when Shift server auto generates a process ID (a GUID without dashes), the generated process ID is saved in a text file named `shift_pid.txt`. The saved process ID will be re-used after a Shift server restart. Using the same process ID guarantees that zombie jobs will be marked as an error correctly. DO NOT delete the `shift_pid.txt` before ensuring that all jobs has been completed or stopped.
 
 If `AssemblyListPath` and `AssemblyFolder` are set, only the `AssemblyFolder` setting will be used by Shift Server. Use `AssemblyListPath` to specify specific assembly files to load, `AssemblyFolder` will load all *.DLL in the folder, no recursive path loading is supported at this time. The `AssemblyFolder` and `AssemblyListPath` can be set to empty for server app with direct references to the required job assemblies. Please refer to [Assembly Loading](https://github.com/hhalim/Shift/wiki/Assembly-Loading) for more info.
 
