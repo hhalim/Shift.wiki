@@ -39,7 +39,6 @@ Example of possible settings in config file:
     <add key="MaxRunableJobs" value="10" />
     <add key="AssemblyFolder" value="client-assemblies\" />
     <!-- <add key="AssemblyListPath" value="client-assemblies\assemblylist.txt" /> -->
-    <add key="ShiftPID" value="Demo123"/>
 
     <!-- 
     <add key="StorageMode" value="mssql" />
@@ -65,13 +64,13 @@ Example of possible settings in config file:
 |--------|-------------|
 |StorageMode| **Required**. Either a Redis server: 'redis', MongoDB "mongo", or Microsoft SQL server: 'mssql' |
 |DBConnectionString | **Required**. Storage connection string, Redis or SQL server is currently supported.|
-| ProcessID | The identification of the Shift server process that's running the jobs. |
+| ProcessID | Default is auto generated. The unique identification of the Shift server process that's running the jobs. |
 |UseCache| Default is false. If true then the CacheConfigurationString is required.|
 |CacheConfigurationString| The cache configuration, required if UseCache is true. |
 | AssemblyFolder | The assemblies folder location required for running jobs. |
 |AssemblyListPath| The text file path and name containing the list of assemblies required for jobs. |
 | MaxRunnableJobs | Default to 100. The maximum jobs that can run per Shift server. |
-| Workers | Default to 1. Workers per server. |
+| Workers | Default to 1. Number of generated workers per Shift server. |
 | EncryptionKey | Key to encrypt the serialized jobs. Must use the same encryption key as the Shift client that add jobs. |
 |ProgressDBInterval | Default to 10 seconds. The main storage interval between progress update from running jobs.|
 |ServerTimerInterval | Default to 5 seconds. The polling interval when Shift server checks job queues for runnable jobs. |
@@ -84,13 +83,13 @@ Example of possible settings in config file:
 
 By default, when stopping a server, the Shift server will attempt to stop running jobs and wait until all running they are stopped or if not cancellable to finish to 100% completion. Setting the `ForceStopServer` to true allows the server application to quit without waiting, however this may leave some running jobs into a zombie state, where their status in storage is marked as running, but in reality, they're not. Restarting the server with the same process ID and number of workers will generally clean up the zombie jobs and mark them having an error and failed. If restarting server does not work, then changing job's status directly in storage will be necessary.
 
-Shift `ProcessID` setting is not required, when Shift server auto generates a process ID (a GUID without dashes), the generated process ID is saved in a text file named `shift_pid.txt`. The saved process ID will be re-used after a Shift server restart. Using the same process ID guarantees that zombie jobs will be marked as an error correctly. DO NOT delete the `shift_pid.txt` before ensuring that all jobs has been completed or stopped.
+The `ProcessID` setting is not required, when Shift server auto generates a process ID (a GUID without dashes), the generated process ID is saved in a text file named `shift_pid.txt`. This file is located in the base folder of the server application. The process ID in `shift_pid.txt` file will be re-used after a Shift server restarts. By using the same process ID, the server guarantees that zombie jobs will be marked with error status correctly. DO NOT delete the `shift_pid.txt` before ensuring that all jobs has been completed or stopped.
 
 If `AssemblyListPath` and `AssemblyFolder` are set, only the `AssemblyFolder` setting will be used by Shift Server. Use `AssemblyListPath` to specify specific assembly files to load, `AssemblyFolder` will load all *.DLL in the folder, no recursive path loading is supported at this time. The `AssemblyFolder` and `AssemblyListPath` can be set to empty for server app with direct references to the required job assemblies. Please refer to [Assembly Loading](https://github.com/hhalim/Shift/wiki/Assembly-Loading) for more info.
 
-The Shift server can automatically deletes older jobs. To turn it on, set `AutoDeletePeriod` in a set of hours, to turn it off, set the `AutoDeletePeriod` to null. 
+The Shift server can automatically deletes older jobs. To turn it on, set `AutoDeletePeriod` in a set of hours, to turn it off, set the `AutoDeletePeriod` to empty or null. 
 
-By default only completed jobs are deleted. To auto delete older jobs with no regard to their status, set the `AutoDeleteStatus` to null. To delete jobs with other statuses, set `AutoDeleteStatus` with multiple `JobStatus`, null is also a valid status, null value is equivalent to job is ready to run. 
+By default only completed jobs are deleted. To auto delete older jobs with no regard to their status, set the `AutoDeleteStatus` list to an empty list. To delete jobs with other statuses, set `AutoDeleteStatus` with multiple `JobStatus`, null is also a valid status, null value is equivalent to job is ready to run. 
 ```
 config.AutoDeleteStatus = new List<JobStatus?> { JobStatus.Stopped, JobStatus.Completed }; //Auto delete only jobs that had Stopped or Completed 
 ```
