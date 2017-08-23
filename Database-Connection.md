@@ -15,37 +15,37 @@ The static connection property in the data layer provides automatic connection p
 ```
 public class JobDALRedis : IJobDAL
 {
-	private IDatabase _IDatabase;
-	private static Lazy<ConnectionMultiplexer> lazyConnection;
-	private static ConnectionMultiplexer Connection
-	{
-		get
-		{
-			return lazyConnection.Value;
-		}
-	}
+    private IDatabase _IDatabase;
+    private static Lazy<ConnectionMultiplexer> lazyConnection;
+    private static ConnectionMultiplexer Connection
+    {
+        get
+        {
+            return lazyConnection.Value;
+        }
+    }
 
-	public IDatabase RedisDatabase
-	{
-		get
-		{
-			if (_IDatabase == null)
-			{
-				Connection.PreserveAsyncOrder = false;
-				_IDatabase = Connection.GetDatabase();
-			}
-			return _IDatabase;
-		}
-	}
+    public IDatabase RedisDatabase
+    {
+        get
+        {
+            if (_IDatabase == null)
+            {
+                Connection.PreserveAsyncOrder = false;
+                _IDatabase = Connection.GetDatabase();
+            }
+            return _IDatabase;
+        }
+    }
 
-	public JobDALRedis(string connectionString, string encryptionKey)
-	{
-		if (string.IsNullOrWhiteSpace(connectionString))
-			throw new ArgumentNullException("connectionString");
+    public JobDALRedis(string connectionString, string encryptionKey)
+    {
+        if (string.IsNullOrWhiteSpace(connectionString))
+            throw new ArgumentNullException("connectionString");
 
-		lazyConnection = new Lazy<ConnectionMultiplexer>(() => ConnectionMultiplexer.Connect(connectionString));
-		this.encryptionKey = encryptionKey;
-	}
+        lazyConnection = new Lazy<ConnectionMultiplexer>(() => ConnectionMultiplexer.Connect(connectionString));
+        this.encryptionKey = encryptionKey;
+    }
 }
 ```
 ## MongoDB Connection
@@ -56,29 +56,29 @@ Shift use a static DocumentClient instance to provide a connection to Azure Docu
 ```
 public class JobDALDocumentDB : IJobDAL
 {
-	private const string CollectionID = "Jobs";
-	private const string DatabaseID = "ShiftDB";
-	private static DocumentClient Client = null; //Best practice to use singleton per application server
-	private static Uri CollectionLink;
+    private const string CollectionID = "Jobs";
+    private const string DatabaseID = "ShiftDB";
+    private static DocumentClient Client = null; //Best practice to use singleton per application server
+    private static Uri CollectionLink;
 
-	private string encryptionKey;
+    private string encryptionKey;
 
-	public JobDALDocumentDB(string connectionString, string encryptionKey, string authKey)
-	{
-		this.encryptionKey = encryptionKey;
+    public JobDALDocumentDB(string connectionString, string encryptionKey, string authKey)
+    {
+        this.encryptionKey = encryptionKey;
 
-		InitDocumentDB(connectionString, authKey);
-	}
+        InitDocumentDB(connectionString, authKey);
+    }
 
-	protected void InitDocumentDB(string connectionString, string authKey)
-	{
-		if(Client == null)
-			Client = new DocumentClient(new Uri(connectionString), authKey, new ConnectionPolicy { EnableEndpointDiscovery = false });
-		CollectionLink = UriFactory.CreateDocumentCollectionUri(DatabaseID, CollectionID);
+    protected void InitDocumentDB(string connectionString, string authKey)
+    {
+        if(Client == null)
+            Client = new DocumentClient(new Uri(connectionString), authKey, new ConnectionPolicy { EnableEndpointDiscovery = false });
+        CollectionLink = UriFactory.CreateDocumentCollectionUri(DatabaseID, CollectionID);
 
-		CreateDatabaseIfNotExistsAsync(Client).Wait();
-		CreateCollectionIfNotExistsAsync(Client).Wait();
-	}
+        CreateDatabaseIfNotExistsAsync(Client).Wait();
+        CreateCollectionIfNotExistsAsync(Client).Wait();
+    }
 }
 ```
 
@@ -87,12 +87,12 @@ The Dapper ORM library manages the connection pooling for every SqlConnection at
 ```
 using (var connection = new SqlConnection(connectionString))
 {
-	var query = @"INSERT INTO [Job] ([AppID], [UserID], [ProcessID], [JobType], [JobName], [InvokeMeta], 
-				[Parameters], [Command], [Status], [Error], [Start], [End], [Created]) 
-				VALUES(@AppID, @UserID, @ProcessID, @JobType, @JobName, @InvokeMeta, 
-				@Parameters, @Command, @Status, @Error, @Start, @End, @Created);
-				SELECT CAST(SCOPE_IDENTITY() as int); ";
-	var taskResult = await connection.QueryAsync<string>(query, job);
-	job.JobID = taskResult.FirstOrDefault();
+    var query = @"INSERT INTO [Job] ([AppID], [UserID], [ProcessID], [JobType], [JobName], [InvokeMeta], 
+                [Parameters], [Command], [Status], [Error], [Start], [End], [Created]) 
+                VALUES(@AppID, @UserID, @ProcessID, @JobType, @JobName, @InvokeMeta, 
+                @Parameters, @Command, @Status, @Error, @Start, @End, @Created);
+                SELECT CAST(SCOPE_IDENTITY() as int); ";
+    var taskResult = await connection.QueryAsync<string>(query, job);
+    job.JobID = taskResult.FirstOrDefault();
 }
 ```
