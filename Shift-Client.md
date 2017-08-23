@@ -10,10 +10,13 @@ Complex long running job that report progress can be added easily.
 ```
 var job = new TestJob();
 var progress = new SynchronousProgress<ProgressInfo>();
-var token = (new CancellationTokenSource()).Token; 
-var jobID = jobClient.Add("Shift.Demo.Client", () => job.Start("Hello World", progress, token));
+var cancelToken = (new CancellationTokenSource()).Token; 
+var pauseToken = (new PauseTokenSource()).Token;
+var jobID = jobClient.Add("Shift.Demo.Client", () => job.Start("Hello World", progress, cancelToken, pauseToken));
 ```
 **Please note** that the progress object added by the Shift client is only a *placeholder* that tells the Shift server to expect a progress event call. The progress object will be *replaced* by a new server side `SynchronousProgress` instance before running the job.
+
+The cancel and pause tokens are also *placeholders* to be replaced when the method is invoked by the server. Without those tokens, the server won't be able to stop or pause the job.
 
 To update an existing job, use the `Update` method. Only non-running jobs are updateable. Updating a job also resets all updated job properties, dates, progress, and status.
 ```
@@ -42,33 +45,38 @@ Those restrictions are in place mainly because Shift server may run in a complet
 ## Configuration
 | Configuration | Description |
 |--------|-------------|
-|DBConnectionString | The storage connection string, SQL server is currently supported.|
-|UseCache| If true then the CacheConfigurationString is required, default is false.|
-|CacheConfigurationString| The cache configuration, required if UseCache is true |
+|DBConnectionString | The storage connection string.|
+|UseCache (obsolete)| Removed in ver 1.0.8.1. If true then the CacheConfigurationString is required, default is false.|
+|CacheConfigurationString (obsolete)| Removed in ver 1.0.8.1. The cache configuration, required if UseCache is true |
+
+As of version 1.0.8.1, the Redis cache used in conjunction with Microsoft SQL server has been removed. For improvement in performance, use pure Redis, MongoDB, or DocumentDB instead.
 
 ## Action and Commands
 Shift client has several actions and commands. Action have immediate impact to jobs, however command must wait for the Shift server running the jobs to execute the command.
 
 | Action | Method | Description |
 |--------|--------|-------------|
+| Add | Add() | Add job to the server queue. Multiple methods with various parameters are supported. |
+| Update | Update(string jobID, Expression<Action> methodCall) | Update existing job. |
 | Reset | ResetJobs(IList<int> jobIDs) | Reset job status and progress. |
 | Delete | DeleteJobs(IList<int> jobIDs) | Delete jobs in queue. |
 
 | Command | Method | Description |
 |---------|--------|-------------|
-| Run Now | SetCommandRunNow(IList<int> jobIDs) | Highest priority to non-running jobs. |
-| Stop | SetCommandStop(IList<int> jobIDs) | Stop running or non-running jobs. |
-| Stop and Delete | SetCommandStopDelete(IList<int> jobIDs)| Stop and delete running or non-running jobs. |
+| Stop | SetCommandStop(IList<int> jobIDs) | Stop running, paused, or non-running job. |
+| Pause | SetCommandPause(IList<string> jobIDs) | Pause running job. |
+| Continue  | SetCommandContinue(IList<string> jobIDs) | Continue paused job. |
+| Run Now | SetCommandRunNow(IList<int> jobIDs) | Set the highest priority to non-running job in the queue. |
 
-There are also several methods to get job information and progress.
+There are also several methods to get detailed job information and progress.
 
 | Method | Description |
 |--------|-------------|
 | GetJob(int jobID) | Return specific job instance based on jobID. |
 | GetJobView(int jobID) | Return jobView instance based on jobID. |
 | GetJobStatusCount(string appID, string userID) | Return total count of all job statuses (running, not running, completed, stopped, with errors). Both appID and userID are optional.|
-| GetProgress(int jobID) | Return the current progress of a job from cache and DB. |
-| GetCachedProgress(int jobID) | Return the current progress of a job from cache only. |
+| GetProgress(int jobID) | Return the current progress of a job from DB. |
+| GetCachedProgress(int jobID) (obsolete) | Removed from ver 1.0.8.1. Return the current progress of a job from cache only. |
 
 The `appID` is required to identify jobs for multi-tenant application. The `userID` field is optional to allow status count by user's submitted jobs. Please, note that the Shift server does not run jobs by specific app or user, the Shift server use FIFO and polling to pick up jobs from the queue.
 
