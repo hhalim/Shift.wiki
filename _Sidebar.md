@@ -9,7 +9,7 @@
 
 [[Database Connection]]
 
-[[Stop Jobs]]
+[[Stop or Pause Jobs]]
 
 [[Schedule Batch Continuation]]
 
