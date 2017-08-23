@@ -1,3 +1,12 @@
+## Pause
+The pause token is an implementation of the PauseTokenSource described by Stephen Taub at[https://blogs.msdn.microsoft.com/pfxteam/2013/01/13/cooperatively-pausing-async-methods/](https://blogs.msdn.microsoft.com/pfxteam/2013/01/13/cooperatively-pausing-async-methods/).
+Since Shift does not support the async-await pattern, the pauseToken.WaitWhilePausedAsync() must be executed synchronously, such as:
+```
+pauseToken.WaitWhilePausedAsync().GetAwaiter().GetResult();
+```
+Similar to the CancellationToken, the pause action can only be executed when the WaitWhilePausedAsync() is hit within a loop. Detailed explanation in *What's wrong with Tasks CancellationToken?* section.
+
+## Stop
 Shift server runs jobs using the [System.Threading.Tasks](https://msdn.microsoft.com/en-us/library/system.threading.tasks(v=vs.110).aspx) managed thread pool Tasks.
 
 The System.Threading.Tasks allows the .NET framework to manage the Tasks life-cycle automatically, it also allows the server to notify the client when the task is being canceled. To allow client jobs to be notified, use `CancellationToken` place holder as another optional parameter in each of your jobs. More details is in MSDN article [How to Cancel a Task and Its Children](https://msdn.microsoft.com/en-us/library/dd537607(v=vs.110).aspx)
@@ -8,32 +17,32 @@ An example of adding cancellation token to the job parameter:
 ```
 private static void AddJob()
 {
-	var job = new TestJob();
-	var progress = new SynchronousProgress<ProgressInfo>();
-	var token = (new CancellationTokenSource()).Token; 
-	var jobID = jobClient.Add("Shift.Demo.Client", () => job.Start("Hello World", progress, token));
+    var job = new TestJob();
+    var progress = new SynchronousProgress<ProgressInfo>();
+    var token = (new CancellationTokenSource()).Token; 
+    var jobID = jobClient.Add("Shift.Demo.Client", () => job.Start("Hello World", progress, token));
 }
 
 public class TestJob
 {
-	public void Start(string value, IProgress<ProgressInfo> progress, CancellationToken token)
-	{
-	    var total = 10;
+    public void Start(string value, IProgress<ProgressInfo> progress, CancellationToken token)
+    {
+        var total = 10;
 
-		var note = "";
-		for (var i = 0; i < total; i++)
-		{
-			if (token.IsCancellationRequested)
-			{
-				token.ThrowIfCancellationRequested(); //throw OperationCanceledException
-			}
+        var note = "";
+        for (var i = 0; i < total; i++)
+        {
+            if (token.IsCancellationRequested)
+            {
+                token.ThrowIfCancellationRequested(); //throw OperationCanceledException
+            }
 
-			//Report progress here
-			//Do long running work here
-		}
+            //Report progress here
+            //Do long running work here
+        }
 
-		return;
-	}
+        return;
+    }
 }
 ```
 
@@ -65,23 +74,23 @@ The object cancellation discussed in the MSDN article section *Operation Cancell
 ```
 class CancelableObject
 {
-	public string id;
+    public string id;
 
-	public CancelableObject(string id)
-	{
-		this.id = id;
-	}
+    public CancelableObject(string id)
+    {
+        this.id = id;
+    }
 
-	public void Cancel() 
-	{ 
-		Console.WriteLine("Object {0} Cancel callback", id);
-		// Perform object cancellation here.
-	}
+    public void Cancel() 
+    { 
+        Console.WriteLine("Object {0} Cancel callback", id);
+        // Perform object cancellation here.
+    }
 
-	public void Start() 
-	{
-		// Long running process here
-	}
+    public void Start() 
+    {
+        // Long running process here
+    }
 }
 ```
 The `CancelableObject.Cancel()` method must do the clean up of the long running job and also stop the job. How do you stop the long running job in the main `CancelableObject.Start()` method? Probably have to use the object own cancellation tokens. 
