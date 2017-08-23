@@ -4,17 +4,17 @@ However this batch type of jobs can be done in a single job.
 ```
 public class BatchMail 
 {
-	public static void SendAll(int number)
-	{
-		var mailList = new List<int>();
-		for (var i=0; i < number; i++)
-		{
-			var mailID = GenerateMail(i); //Generate your mail and return a unique mailID
-			mailList.Add(mailID);
-		}
-		//All mails successfully generated
-		SendMails(mailList); //Send all the mails at once to the mailserver
-	}
+    public static void SendAll(int number)
+    {
+        var mailList = new List<int>();
+        for (var i=0; i < number; i++)
+        {
+            var mailID = GenerateMail(i); //Generate your mail and return a unique mailID
+            mailList.Add(mailID);
+        }
+        //All mails successfully generated
+        SendMails(mailList); //Send all the mails at once to the mailserver
+    }
 }
 
 //Use the Shift client to add the `BatchMail.SendAll` job to Shift server queue
@@ -44,22 +44,22 @@ The workaround to scheduled or recurring jobs is to use NCron to schedule jobs, 
 ```
 public class MyJobCron : NCron.CronJob 
 { 
-	public override void Execute() 
-	{ 
-		shiftClient.Add("My Job", () => MyJob.Run());  //When cron job is executed, it calls the static Shift client to run My Job in Shift server.
-	} 
+    public override void Execute() 
+    { 
+        shiftClient.Add("My Job", () => MyJob.Run());  //When cron job is executed, it calls the static Shift client to run My Job in Shift server.
+    } 
 }
 
 class Program 
 { 
-	static void Main(string[] args) 
-	{ 
-		Bootstrap.Init(args, ServiceSetup); //Bootstrap the Cron manager
-	}
+    static void Main(string[] args) 
+    { 
+        Bootstrap.Init(args, ServiceSetup); //Bootstrap the Cron manager
+    }
 
-	static void ServiceSetup(SchedulingService service)
-	{
-		service.Hourly().Run<MyJobCron>(); //Send MyJob.Run() to Shift every hour
-	}
+    static void ServiceSetup(SchedulingService service)
+    {
+        service.Hourly().Run<MyJobCron>(); //Send MyJob.Run() to Shift every hour
+    }
 }
 ```
