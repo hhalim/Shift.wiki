@@ -6,8 +6,8 @@ Two runnable server apps projects are included as quick start templates:
 - [Shift.WinService](https://github.com/hhalim/Shift.WinService) is the standalone Windows service server component, multiple services can be installed in the same server. 
 - [Shift.WebJob](https://github.com/hhalim/Shift.WebJob) is the Azure WebJob component that can be easily deployed to Azure cloud environment, multiple web jobs can also be deployed to multiple App Services. If you're using Azure, it is highly recommended to locate the Azure SQL and Azure Redis within the same region as the web jobs.
 
-To enable the Shift.Server apps to run jobs shifted from the client apps, the server apps must have:
-- All assembly dependencies loaded by the Shift server on start.  
+To enable the Shift.Server apps to run jobs shifted from the client apps, the server apps are required to:
+- Have all assembly dependencies loaded by the Shift server on start.  
 
 There are two dynamic ways to load dependencies. You can set the path location of the assemblies in `AssemblyFolder` configuration or list assembly locations in the assembly list text file set in `AssemblyListPath`. With dynamic loading, any assembly files changes only requires simple Shift server restart.  
 You can also reference assembly files directly before server compilation, however any changes may require recompiling your entire server app.  
@@ -21,21 +21,52 @@ dependencies\contoso\contoso.timers.dll
 ..\reporting\PDFGenerator.dll
 ```
 
-- Required application settings, database, or Azure settings.  
-Use .NET config file, database, or Azure Key Vault to store the required settings. Also all settings required by running jobs must be retrievable in the app.config or web.config file or any reachable global storage directly from those jobs.
+- Initialize all required storage and Shift server settings during startup.  
+Use .NET config file, database, or Azure Key Vault to store the global settings. Initialize Shift server in ASP.NET global.asax or main method using those configurations.
+```
+var serverConfig = new Shift.ServerConfig();
+serverConfig.DBConnectionString = ConfigurationManager.ConnectionStrings["ShiftDBConnection"].ConnectionString;
+serverConfig.DBAuthKey = ConfigurationManager.AppSettings["DocumentDBAuthKey"];
+serverConfig.EncryptionKey = ConfigurationManager.AppSettings["ShiftEncryptionParametersKey"]; //optional, will encrypt parameters in DB if exists
+serverConfig.MaxRunnableJobs = Convert.ToInt32(ConfigurationManager.AppSettings["MaxRunnableJobs"]); 
+serverConfig.ProcessID = ConfigurationManager.AppSettings["ShiftPID"];
+serverConfig.Workers = Convert.ToInt32(ConfigurationManager.AppSettings["ShiftWorkers"]);
+
+serverConfig.StorageMode = ConfigurationManager.AppSettings["StorageMode"];
+var progressDBInterval = ConfigurationManager.AppSettings["ProgressDBInterval"];
+if(!string.IsNullOrWhiteSpace(progressDBInterval))
+	serverConfig.ProgressDBInterval = TimeSpan.Parse(progressDBInterval); //Interval when progress is updated in main DB
+
+var autoDeletePeriod = ConfigurationManager.AppSettings["AutoDeletePeriod"];
+serverConfig.AutoDeletePeriod = string.IsNullOrWhiteSpace(autoDeletePeriod) ? null : (int?)Convert.ToInt32(autoDeletePeriod);
+serverConfig.AutoDeleteStatus = new List<JobStatus?> { JobStatus.Completed }; //Auto delete only the jobs that had been Completed
+
+serverConfig.ForceStopServer = Convert.ToBoolean(ConfigurationManager.AppSettings["ForceStopServer"]); 
+serverConfig.StopServerDelay = Convert.ToInt32(ConfigurationManager.AppSettings["StopServerDelay"]);
+
+//serverConfig.ServerTimerInterval = Convert.ToInt32(ConfigurationManager.AppSettings["ServerTimerInterval"]);     
+//serverConfig.ServerTimerInterval2 = Convert.ToInt32(ConfigurationManager.AppSettings["ServerTimerInterval2"]);     
+//serverConfig.AssemblyFolder = ConfigurationManager.AppSettings["AssemblyFolder"];
+//serverConfig.AssemblyListPath = ConfigurationManager.AppSettings["AssemblyListPath"]; 
+
+serverConfig.PollingOnce = Convert.ToBoolean(ConfigurationManager.AppSettings["PollingOnce"]);
+var jobServer = new Shift.JobServer(serverConfig);
+```
+
+- Have all settings required by running jobs be retrievable in the Shift server app.config, web.config, or any reachable global storage directly from those jobs. If using a global storage, the Shift server and app must also be authorized to connect to the global storage, since the jobs will be running under the server process.
   
 Example of possible settings in config file:
 ```
-  <connectionStrings>
+<connectionStrings>
     <!--
     <add name="ShiftDBConnection" connectionString="localhost:6379" providerName="Redis" />
     <add name="ShiftDBConnection" connectionString="mongodb://localhost" providerName="MongoDB" />
     <add name="ShiftDBConnection" connectionString="https://localhost:8081/" providerName="DocumentDB" />
     -->
     <add name="ShiftDBConnection" connectionString="Data Source=localhost\SQL2014;Initial Catalog=ShiftJobsDB;Integrated Security=SSPI;" providerName="System.Data.SqlClient" />
-  </connectionStrings>
+</connectionStrings>
 
-  <appSettings>
+<appSettings>
     <!-- Shift Server config -->
     <add key="ApplicationID" value="Demo.MVC" />
     <add key="MaxRunnableJobs" value="10" />
@@ -68,8 +99,7 @@ Example of possible settings in config file:
     <add key="ShiftEncryptionParametersKey" value="[OPTIONAL_ENCRYPTIONKEY]" /> 
     <add key="PollingOnce" value="true" />
     -->
-
-  </appSettings>
+</appSettings>
 ```
 
 ### Configuration
