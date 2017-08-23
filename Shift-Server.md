@@ -118,14 +118,16 @@ Example of possible settings in config file:
 | EncryptionKey | Key to encrypt the serialized jobs. Must use the same encryption key as the Shift client that add jobs. |
 |ProgressDBInterval | Default to 10 seconds. The main storage interval between progress update from running jobs.|
 |ServerTimerInterval | Default to 5 seconds. The polling interval when Shift server checks job queues for runnable jobs. |
-|ServerTimerInterval2 | Default to 10 seconds. The polling interval when Shift server runs internal cleanup. |
+|ServerTimerInterval2 | Default to 10 seconds. The polling interval when Shift server runs internal clean up. |
 |AutoDeletePeriod| Default is none/null. Auto delete jobs in # hours or older. Set to null to turn off auto deletion.|
 |AutoDeleteStatus| Default to Completed. Auto delete only jobs with status defined in config. Set to null to ignore status. |
 |PollingOnce| Default to false. Set the server polling to run only once if set to true. Useful for debugging and testing.  |
 | ForceStopServer| Default to false. Force the server to quit, don't wait for any running jobs to run to completion. |
 | StopServerDelay | Default to 30000 ms. The server waits up to ### before it quits. |
 
-By default, when stopping a server, the Shift server will attempt to stop running jobs and wait until all running they are stopped or if not cancellable to finish to 100% completion. Setting the `ForceStopServer` to true allows the server application to quit without waiting, however this may leave some running jobs into a zombie state, where their status in storage is marked as running, but in reality, they're not. Restarting the server with the same process ID and number of workers will generally clean up the zombie jobs and mark them having an error and failed. If restarting server does not work, then changing job's status directly in storage will be necessary.
+By default, when stopping a server, the Shift server will attempt to stop running jobs and wait until all running they are stopped or if not cancellable to finish to 100% completion. Setting the `ForceStopServer` to true allows the server application to quit without waiting, however this may leave some running jobs into a zombie state, where their status in storage is marked as running, but in reality, they're not. 
+
+Restarting the server with the same process ID and number of workers will generally clean up the zombie jobs and mark them having an error and failed. If restarting server does not work, then changing job's status directly in storage will be necessary.
 
 The `ProcessID` setting is not required, when Shift server auto generates a process ID (a GUID without dashes), the generated process ID is saved in a text file named `shift_pid.txt`. This file is located in the base folder of the server application. The process ID in `shift_pid.txt` file will be re-used after a Shift server restarts. By using the same process ID, the server guarantees that zombie jobs will be marked with error status correctly. DO NOT delete the `shift_pid.txt` before ensuring that all jobs has been completed or stopped.
 
@@ -137,3 +139,12 @@ By default only completed jobs are deleted. To auto delete older jobs with no re
 ```
 config.AutoDeleteStatus = new List<JobStatus?> { JobStatus.Stopped, JobStatus.Completed }; //Auto delete only jobs that had Stopped or Completed 
 ```
+
+Paused jobs can continue only when the running process is kept alive by the server, any disruption to the server process will render the paused jobs into zombie jobs and the server will change those jobs to an Error state. To resolve this issue, the Shift client must reset and restart affected jobs.
+
+## Clean Up
+The server will attempt to synchronize and clean up the running jobs with it's data in storage. 
+The clean up method will:
+* Mark jobs to Error state when the jobs are marked as running or paused but no corresponding processes are found. This typically occurs when the server goes down abruptly.
+* Attempt to stop all jobs processes that's still running but do not exists anymore in storage.
+* Remove any non running jobs from server memory to conserve resources.
