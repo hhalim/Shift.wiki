@@ -21,41 +21,54 @@ dependencies\contoso\contoso.timers.dll
 ..\reporting\PDFGenerator.dll
 ```
 
-- Required application settings, database, cache or Azure settings.  
+- Required application settings, database, or Azure settings.  
 Use .NET config file, database, or Azure Key Vault to store the required settings. Also all settings required by running jobs must be retrievable in the app.config or web.config file or any reachable global storage directly from those jobs.
   
 Example of possible settings in config file:
 ```
   <connectionStrings>
     <!--
-    <add name="ShiftDBConnection" connectionString="Data Source=localhost\SQL2014;Initial Catalog=ShiftJobsDB;Integrated Security=SSPI;" providerName="System.Data.SqlClient" />
+    <add name="ShiftDBConnection" connectionString="localhost:6379" providerName="Redis" />
     <add name="ShiftDBConnection" connectionString="mongodb://localhost" providerName="MongoDB" />
+    <add name="ShiftDBConnection" connectionString="https://localhost:8081/" providerName="DocumentDB" />
     -->
-    <add name="ShiftDBConnection" connectionString="localhost:6379" providerName="System.Data.Redis" />
+    <add name="ShiftDBConnection" connectionString="Data Source=localhost\SQL2014;Initial Catalog=ShiftJobsDB;Integrated Security=SSPI;" providerName="System.Data.SqlClient" />
   </connectionStrings>
 
   <appSettings>
     <!-- Shift Server config -->
-    <add key="MaxRunableJobs" value="10" />
+    <add key="ApplicationID" value="Demo.MVC" />
+    <add key="MaxRunnableJobs" value="10" />
+    <add key="ShiftWorkers" value="2" />
+    <!--
+    <add key="ShiftPID" value="4d9dd3d371804165b9a5783051b8debe" />
+    -->
+
     <add key="AssemblyFolder" value="client-assemblies\" />
     <!-- <add key="AssemblyListPath" value="client-assemblies\assemblylist.txt" /> -->
 
     <!-- 
-    <add key="StorageMode" value="mssql" />
     <add key="StorageMode" value="mongo" />
-    -->
+    <add key="StorageMode" value="documentdb" />
+    <add key="DocumentDBAuthKey" value="**************" />
     <add key="StorageMode" value="redis" />
+    -->
+    <add key="StorageMode" value="mssql" />
 
     <!-- Set to 0 or low 1 sec for StorageMode = redis-->
-    <add key="ProgressDBInterval" value="00:00:00" />
+    <add key="ProgressDBInterval" value="00:10:00" />
 
-    <!-- Shift AutoDelete -->
-    <add key="AutoDeletePeriod" value="120" />
+    <add key="ForceStopServer" value="true" />
+    <add key="StopServerDelay" value="5000" />
 
     <!--
-    <add key="UseCache" value="true" />
-    <add key="CacheConfigurationString" value="localhost:6379"/>
+    <add key="AutoDeletePeriod" value="120" />
+    <add key="ServerTimerInterval" value="5000" />
+    <add key="ServerTimerInterval2" value="10000" />
+    <add key="ShiftEncryptionParametersKey" value="[OPTIONAL_ENCRYPTIONKEY]" /> 
+    <add key="PollingOnce" value="true" />
     -->
+
   </appSettings>
 ```
 
@@ -63,10 +76,11 @@ Example of possible settings in config file:
 | Configuration | Description |
 |--------|-------------|
 |StorageMode| **Required**. Either a Redis server: 'redis', MongoDB "mongo", or Microsoft SQL server: 'mssql' |
-|DBConnectionString | **Required**. Storage connection string, Redis or SQL server is currently supported.|
+|DBConnectionString | **Required**. Storage connection string.|
+|DBAuthKey | DocumentDB authentication key, required if storage set to DocumentDB.|
 | ProcessID | Default is auto generated. The unique identification of the Shift server process that's running the jobs. |
-|UseCache| Default is false. If true then the CacheConfigurationString is required.|
-|CacheConfigurationString| The cache configuration, required if UseCache is true. |
+|UseCache (obsolete)| Removed in v1.0.8.1. Default is false. If true then the CacheConfigurationString is required.|
+|CacheConfigurationString (obsolete)| Removed in v1.0.8.1. The cache configuration, required if UseCache is true. |
 | AssemblyFolder | The assemblies folder location required for running jobs. |
 |AssemblyListPath| The text file path and name containing the list of assemblies required for jobs. |
 | MaxRunnableJobs | Default to 100. The maximum jobs that can run per Shift server. |
