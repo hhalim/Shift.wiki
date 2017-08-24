@@ -1,4 +1,4 @@
-The client component allows client apps to add jobs and send commands to Shift server to stop, delete, reset, and run jobs.
+The client component allows client apps to add background jobs and send commands to Shift server to stop, delete, reset, and run jobs.
 
 Adding jobs are as easy as using Linq lambda expression.
 ```
@@ -6,41 +6,52 @@ var job = new TestJob();
 var jobID = jobClient.Add(() => job.Start("Hello World!"));
 ```
 
-Complex long running job that report progress can be added easily.
+Complex long running job that report progress data can be added easily.
 ```
 var job = new TestJob();
 var progress = new SynchronousProgress<ProgressInfo>();
 var cancelToken = (new CancellationTokenSource()).Token; 
 var pauseToken = (new PauseTokenSource()).Token;
-var jobID = jobClient.Add("Shift.Demo.Client", () => job.Start("Hello World", progress, cancelToken, pauseToken));
+var jobID = jobClient.Add( () => job.Start("Hello World", progress, cancelToken, pauseToken) );
 ```
 **Please note** that the progress object added by the Shift client is only a *placeholder* that tells the Shift server to expect a progress event call. The progress object will be *replaced* by a new server side `SynchronousProgress` instance before running the job.
 
 The cancel and pause tokens are also *placeholders* to be replaced when the method is invoked by the server. Without those tokens, the server won't be able to stop or pause the job.
 
-To update an existing job, use the `Update` method. Only non-running jobs are updateable. Updating a job also resets all updated job properties, dates, progress, and status.
+To update an existing job, use the `Update` method. Only non-running jobs are updateable. Updating a job also resets all updated job properties, start/end dates, progress data, and status.
 ```
 var count = jobClient.Update(jobID, () => job.Start("Update Hello World!"));
 ```
-
-Each job process at any time can have this status:
-- No status, ready to run
-- Running
-- Stopped
-- Completed
-- Error
-
-A job with error status will also have a detailed error message and stack trace recorded in the database queue table.
 
 ## Restrictions
 Several restrictions must be observed when adding jobs to the queue:
 * Only public methods can be started by Shift server.
 * Unassigned generic type parameters are not supported.
 * No global methods, only class methods.
-* No Async methods (Task) for jobs invocation.
 * Out and Ref parameters are not supported.
 
-Those restrictions are in place mainly because Shift server may run in a completely separate process from client app.
+Those restrictions are in place mainly because Shift server can run in a completely separate process from client app.
+
+## Async Method
+Since ver. 1.0.8.2, Shift can add public async method to the background job. 
+
+The job with the async method:
+```
+public class TestJobAsync 
+{
+    public async Task StartAsync(string message)
+    {
+        Console.WriteLine(message);
+        await Task.Delay(1000);
+    }
+}
+```
+
+To add the async method, do not use async lambda expression, treat it similar to the non-async method:
+```
+var job = new TestJobAsync();
+var jobID = jobClient.Add( () => job.StartAsync("Hello World") );
+```
 
 ## Configuration
 | Configuration | Description |
