@@ -11,7 +11,7 @@
 
 [[Stop or Pause Jobs]]
 
-[[Schedule Batch Continuation]]
+[[Scheduling, Batch, or Continuation]]
 
 [[Message Queuing]]
 
